@@ -360,3 +360,4 @@ CRUD + افتراضي + المنطقة من `/delivery-zones` + حد 5.
 | 2026-12-01 | قرار سلة الزائر (س14) + استعادة كلمة المرور معتمدة | `feat/web-b-auth` | Sign up من النسخة الفاتحة. |
 | 2026-12-01 | قراءة Figma «auth» (قراءة فقط) | `feat/web-b-auth` | التقرير `docs/figma-auth-report.md`. بانتظار قرار Farah في ف1–ف7. |
 | 2026-12-01 | مواءمة الخطة مع التقسيم + قرارات Farah | `feat/web-b-auth` | `docs/work-split.pdf`؛ العقود §9 بأسماء التقسيم؛ قائمة تعديلات A §2.4 (E1–E6) بانتظار الموافقة؛ حُسمت س2، س8، س9. |
+- 2026-12-06 (ملاحظات الكوتش، `feat/web-b-coach-fixes`): Checkout يفتح من أعلى الصفحة؛ `AccountSection` و`EmptyState` مشتركين لصفحات الحساب والإشعارات؛ `ChatWidget` مقسوم (Panel/Header/Thread/Cards/Composer/hooks)؛ `OrderDetailsPage` مقسوم (`OrderProducts`، `ResumePayment`). Luhn باقٍ مخففاً (قرار فرح: الدفع وهمي). Vitest مؤجل.
