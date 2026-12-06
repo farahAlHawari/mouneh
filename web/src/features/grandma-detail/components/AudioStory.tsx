@@ -3,7 +3,12 @@
  * @feature grandma-detail
  * @purpose Play one grandma voice message with an accessible, performance-safe waveform.
  * @rules Keep the existing voice endpoint and audio element behavior. The waveform is decorative and uses real
- *        frequency data when Web Audio and CORS allow it, with a playback-state fallback otherwise.
+ *        frequency data only when the file is on this site's origin, with a playback-state fallback otherwise.
+ *        Why (bug 2026-12-06, no sound): routing a cross-origin file without CORS headers through Web Audio
+ *        (createMediaElementSource) makes the browser output silence. The backend serves /media without CORS.
+ *        - playableUrl: a backend /media file on localhost is played through the Vite /media proxy (same origin),
+ *          which also fixes links saved with the wrong protocol (https://localhost:3000 while the backend is http).
+ *        - «جاري تجهيز» only while the browser waits for data after play (preload="none" fires loadstart early).
  * @used-by GrandmaStory
  * @data GET /voice-messages/{voiceMessageUuid} via useVoiceMessage
  */
@@ -16,6 +21,22 @@ import { cn } from "@/lib/utils"
 type AudioStoryProps = {
   name: string
   audio?: GrandmaDetail["audio"][number]
+}
+
+/** Backend /media files on localhost go through the dev server's /media proxy (same origin, any saved protocol). */
+function playableUrl(raw?: string) {
+  const value = raw?.trim()
+  if (!value || typeof window === "undefined") return value || undefined
+  try {
+    const url = new URL(value, window.location.href)
+    const local = url.hostname === "localhost" || url.hostname === "127.0.0.1"
+    if (import.meta.env.DEV && local && url.origin !== window.location.origin && url.pathname.startsWith("/media/")) {
+      return `${url.pathname}${url.search}`
+    }
+    return url.href
+  } catch {
+    return value
+  }
 }
 
 const preview = "٢:٢٠ · «تيتا طبخت... وانت عليك تاكل»"
@@ -33,7 +54,7 @@ export function AudioStory({ name, audio }: AudioStoryProps) {
   const analyser = useRef<AnalyserNode | undefined>(undefined)
   const playingRef = useRef(false)
   const message = useVoiceMessage(audio?.uuid)
-  const src = message.data?.audio_url?.trim()
+  const src = playableUrl(message.data?.audio_url)
   const loading = !src && Boolean(audio?.uuid) && (message.isPending || (message.isFetching && message.isError))
   const canRetry = !src && message.isError && !isNotFound(message.error)
   const title = message.data?.title?.trim() || audio?.title.trim() || `اسمع ${name}`
@@ -75,6 +96,8 @@ export function AudioStory({ name, audio }: AudioStoryProps) {
 
   async function ensureAnalyser(element: HTMLAudioElement) {
     if (typeof window === "undefined" || !("AudioContext" in window) || !("requestAnimationFrame" in window)) return
+    // A cross-origin file without CORS would play silent through Web Audio: keep the plain element and the fallback bars.
+    if (new URL(element.currentSrc || element.src, window.location.href).origin !== window.location.origin) return
     try {
       context.current ??= new AudioContext()
       if (context.current.state === "suspended") await context.current.resume()
@@ -165,7 +188,6 @@ export function AudioStory({ name, audio }: AudioStoryProps) {
           ref={ref}
           src={src}
           preload="none"
-          onLoadStart={() => setBuffering(true)}
           onLoadedData={() => setBuffering(false)}
           onCanPlay={() => setBuffering(false)}
           onWaiting={() => setBuffering(true)}
