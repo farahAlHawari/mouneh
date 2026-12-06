@@ -3,6 +3,7 @@
  * @feature foundation
  * @purpose Responsive navigation drawer for mobile and tablet widths.
  * @rules Preserve Sheet open/close motion and expose account navigation in the drawer.
+ *        The menu button is beige on the home page (burgundy header), ink elsewhere.
  * @used-by Navbar
  */
 import { useState } from "react"
@@ -42,7 +43,10 @@ export function MobileNav() {
             <Button
             variant="ghost"
             size="icon"
-            className="size-10 rounded-lg max-xl:col-start-1 max-xl:row-start-1 max-xl:justify-self-start xl:hidden"
+            className={cn(
+                "size-10 rounded-lg max-xl:col-start-1 max-xl:row-start-1 max-xl:justify-self-start xl:hidden",
+                location.pathname === "/" && "text-brand-sand hover:bg-brand-sand/15 hover:text-brand-sand",
+            )}
             aria-label="فتح القائمة"
             >
             <MenuIcon className="size-5" />
