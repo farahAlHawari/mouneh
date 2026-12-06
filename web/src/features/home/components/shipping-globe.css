@@ -1,0 +1,24 @@
+/* خريطة الشحن (ShippingGlobe.tsx): المسارات المنقطة بتمشي من دمشق لبرّا، وحلقة دمشق بتنبض بهدوء. */
+.globe-route {
+  stroke-dasharray: 9 8;
+  animation: globe-route-flow 1.6s linear infinite;
+  animation-delay: calc(var(--route-i, 0) * -0.4s);
+}
+@keyframes globe-route-flow {
+  to { stroke-dashoffset: -17; }
+}
+
+.globe-origin {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: globe-origin-pulse 2.8s ease-in-out infinite;
+}
+@keyframes globe-origin-pulse {
+  0%, 100% { scale: 1; }
+  50% { scale: 1.12; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .globe-route,
+  .globe-origin { animation: none; }
+}

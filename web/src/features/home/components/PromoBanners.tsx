@@ -2,6 +2,7 @@
  * @component PromoBanners
  * @purpose بانرين الشحن الخارجي (خمري، خريطة) والمناسبات (كريمي، سفرة) جنب بعض بالرئيسية.
  * @rules الكرتين بنفس الطول (Figma): بيتمددوا مع صف الـ grid، وبالموبايل نفس الحد الأدنى.
+ *        خريطة الشحن: ShippingGlobe (SVG حسب Figma) بدل صورتي shipping-dots/routes.
  * @used-by HomePage
  */
 import { Link } from "react-router-dom"
@@ -12,6 +13,7 @@ import { ASSETS } from "@/lib/assets"
 import { PRIMARY_BUTTON_HOVER } from "@/lib/button-styles"
 import { cn } from "@/lib/utils"
 import { EVENTS_BANNER, SHIPPING_BANNER } from "../data"
+import { ShippingGlobe } from "./ShippingGlobe"
 
 function BannerCopy({
   banner,
@@ -76,26 +78,8 @@ function ShippingBanner() {
     >
       <BannerCopy banner={SHIPPING_BANNER} titleId="shipping-banner-title" theme="shipping" />
 
-      {/* خريطة الشحن: النقاط داخل دائرة، والمسارات والمدن فوقها بدون قص */}
-      <div
-        aria-hidden="true"
-        className="relative aspect-square w-40 shrink-0 max-sm:w-full sm:w-[35%] sm:max-w-[212.31px]"
-      >
-        <div className="absolute inset-0 overflow-hidden bg-white/10 [clip-path:circle(50%)]">
-          <img
-            src={ASSETS.shippingDots}
-            alt=""
-            loading="lazy"
-            className="size-full object-cover"
-          />
-        </div>
-        <img
-          src={ASSETS.shippingRoutes}
-          alt=""
-          loading="lazy"
-          className="absolute inset-0 size-full object-contain"
-        />
-      </div>
+      {/* خريطة الشحن (Figma): SVG بالكود، دمشق بالنص ومسارات منقطة للمدن */}
+      <ShippingGlobe className="aspect-[675/667] w-40 shrink-0 overflow-visible max-sm:w-full sm:w-[35%] sm:max-w-[230px]" />
     </article>
   )
 }
