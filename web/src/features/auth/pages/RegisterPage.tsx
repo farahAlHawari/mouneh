@@ -98,7 +98,7 @@ export function RegisterPage() {
         </AuthField>
         <TermsCheckbox error={errors.accept_terms?.message} {...form.register("accept_terms")}>
           {L.termsPrefix}
-          <Link to={TERMS_PATH} target="_blank" className="underline hover:text-brand-burgundy">
+          <Link to={TERMS_PATH} target="_blank" className="inline-flex min-h-6 items-center underline hover:text-brand-burgundy">
             {L.termsLink}
           </Link>
         </TermsCheckbox>

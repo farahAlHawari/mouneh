@@ -76,7 +76,7 @@ export function LoginPage() {
           </AuthField>
           <Link
             to={AUTH_PATHS.forgotPassword}
-            className="self-start text-base leading-5 font-bold text-brand-burgundy hover:underline"
+            className="inline-flex min-h-6 items-center self-start text-base leading-5 font-bold text-brand-burgundy hover:underline"
           >
             {L.forgotPassword}
           </Link>
