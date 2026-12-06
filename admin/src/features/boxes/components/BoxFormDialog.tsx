@@ -21,12 +21,10 @@
  *        - Product fields are built here until Part A's shared fields component exists (C8).
  *        - react-hook-form + zodResolver (coach review 2026-12-05): values, schema and API conversion in
  *          lib/box-form.ts; the contents rows in BoxContentsSection. Errors show after the first submit, then live.
- * @uses FormDialog, form fields, BoxContentsSection, box-form, useBoxLookups, useGrandmaContent
+ * @uses FormDialog, form fields, BoxContentsSection, box-form, useBoxLookups, useGrandmaContent, useZodForm
  * @used-by BoxesPage
  */
-import { zodResolver } from "@hookform/resolvers/zod"
 import { type ReactNode } from "react"
-import { useForm, useWatch } from "react-hook-form"
 
 import { PERMISSIONS } from "@/app/config/permissions-config"
 import { BoxContentsSection } from "@/features/boxes/components/BoxContentsSection"
@@ -43,6 +41,7 @@ import { TextareaField } from "@/shared/components/form-fields/TextareaField"
 import { TextField } from "@/shared/components/form-fields/TextField"
 import { LoadingState } from "@/shared/components/loading-state/LoadingState"
 import { usePermission } from "@/shared/hooks/usePermission"
+import { useZodForm } from "@/shared/lib/forms/use-zod-form"
 
 const F = boxesLabels.form
 const NONE = "__none__"
@@ -72,9 +71,7 @@ export function BoxFormDialog({ boxId, onClose }: { boxId: string | null; onClos
 }
 
 function BoxForm({ boxId, initial, onClose }: { boxId: string | null; initial: BoxFormValues; onClose: () => void }) {
-  const form = useForm<BoxFormValues>({ defaultValues: initial, resolver: zodResolver(boxFormSchema), mode: "onSubmit" })
-  // Every field has a default value, so the watched form is always complete.
-  const v = useWatch({ control: form.control }) as BoxFormValues
+  const { form, values: v, set, valid } = useZodForm(boxFormSchema, initial)
   const errors = form.formState.errors
   const lookups = useBoxLookups()
   const save = useSaveBox(boxId)
@@ -85,8 +82,6 @@ function BoxForm({ boxId, initial, onClose }: { boxId: string | null; initial: B
   const lockPublish = boxId !== null && !canPublish
   const products = useGrandmaContent(v.grandma_id || null)
 
-  const set = <K extends keyof BoxFormValues>(key: K, value: BoxFormValues[K]) =>
-    form.setValue(key, value as never, { shouldDirty: true, shouldValidate: form.formState.isSubmitted })
   const madeToOrder = v.fulfillment_type === "made_to_order"
   const productOptions = products.data ?? []
   const shippableById = new Map(productOptions.map((p) => [p.id, p.shippable]))
@@ -105,7 +100,7 @@ function BoxForm({ boxId, initial, onClose }: { boxId: string | null; initial: B
       description={F.description}
       onClose={onClose}
       onSubmit={async () => {
-        if (!(await form.trigger())) return false
+        if (!(await valid())) return false
         const v = form.getValues()
         await save.run(toBoxInput({ ...v, channels: { ...v.channels, shipping: v.channels.shipping && (lockPublish || !shippingBlocked) } }))
       }}
