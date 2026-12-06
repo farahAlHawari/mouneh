@@ -73,10 +73,10 @@ export function GrandmaProducts({ grandmaId }: GrandmaProductsProps) {
               {tabs.length === 0 ? "لا توجد تصنيفات متاحة." : "ما لقينا منتجات مطابقة. جرّب تغيّر التصنيف أو البحث."}
             </p>
         ) : (
-        <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <ul className="grid grid-cols-2 gap-5 max-sm:gap-x-3 max-sm:gap-y-4 lg:grid-cols-4">
             {products.map((product, index) => (
                 <li key={product.id} ref={index === products.length - 1 ? pageEnd : undefined}>
-                <ProductCard product={product} motionSlot={`grandma-${index}`} />
+                <ProductCard product={product} variant="home" motionSlot={`grandma-${index}`} />
                 </li>
             ))}
         </ul>
@@ -89,5 +89,6 @@ export function GrandmaProducts({ grandmaId }: GrandmaProductsProps) {
  * @feature grandma-detail
  * @purpose Category tabs and product search for a grandma.
  * @rules Mobile tabs stay in one row; filtering and API behavior remain unchanged.
+ *        Products: 2 compact cards per row on phones (ProductCard variant "home", like the home page), 4 on desktop.
  * @used-by GrandmaDetailPage
  */
