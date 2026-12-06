@@ -1,3 +1,9 @@
+/**
+ * @component PromoBanners
+ * @purpose بانرين الشحن الخارجي (خمري، خريطة) والمناسبات (كريمي، سفرة) جنب بعض بالرئيسية.
+ * @rules الكرتين بنفس الطول (Figma): بيتمددوا مع صف الـ grid، وبالموبايل نفس الحد الأدنى.
+ * @used-by HomePage
+ */
 import { Link } from "react-router-dom"
 import { Button } from "@/components/ui/button"
 import { Container } from "@/components/shared/Container"
@@ -98,7 +104,7 @@ function EventsBanner() {
   return (
     <article
       aria-labelledby="events-banner-title"
-      className="flex flex-col items-center gap-6 rounded-2xl border border-brand-burgundy bg-brand-cream px-6 py-8 max-sm:grid max-sm:min-h-[164px] max-sm:grid-cols-[minmax(0,1fr)_min(30%,108px)] max-sm:gap-3 max-sm:px-3.5 max-sm:py-2.5 sm:flex-row sm:justify-between xl:min-h-[310px] xl:self-start xl:gap-[25px] xl:px-[14px] xl:py-0"
+      className="flex flex-col items-center gap-6 rounded-2xl border border-brand-burgundy bg-brand-cream px-6 py-8 max-sm:grid max-sm:min-h-[164px] max-sm:grid-cols-[minmax(0,1fr)_min(30%,108px)] max-sm:gap-3 max-sm:px-3.5 max-sm:py-2.5 sm:flex-row sm:justify-between xl:min-h-[311px] xl:gap-[25px] xl:px-[14px] xl:py-0"
     >
       <BannerCopy banner={EVENTS_BANNER} titleId="events-banner-title" theme="events" />
       <img

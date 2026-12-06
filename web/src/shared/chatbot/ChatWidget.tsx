@@ -2,7 +2,8 @@
  * @component ChatWidget
  * @feature chatbot (shared)
  * @purpose «مساعد مونة»: the floating chat button (bottom end = bottom left in RTL) and its panel, as Figma «حالات عرض الشات بوت».
- * @rules - Pages (Figma «وين في تشات»): home, products, product details, grandmas, boxes, subscriptions (not their checkout
+ * @rules - Button colors (Figma): white with a burgundy icon on the home page, burgundy with a cream icon elsewhere.
+ *        - Pages (Figma «وين في تشات»): home, products, product details, grandmas, boxes, subscriptions (not their checkout
  *          / payment), shipping and occasions, cart, profile (/account). Elsewhere the button is not there and an open
  *          panel closes. The socket opens on the first open only (chat-store). The pill «كيف بقدر ساعدك؟» stays above
  *          the closed button (Figma), 1.2s after the opening splash is gone; its X hides it for this tab.
@@ -50,10 +51,11 @@ export default function ChatWidget() {
     if (!here && useChatStore.getState().open) setOpen(false)
   }, [here, setOpen])
 
-  return here ? <Launcher open={open} setOpen={setOpen} /> : null
+  return here ? <Launcher open={open} setOpen={setOpen} onHome={pathname === "/"} /> : null
 }
 
-function Launcher({ open, setOpen }: { open: boolean; setOpen: (open: boolean) => void }) {
+/** onHome (Figma «الصفحة الرئيسية»): white button with a burgundy icon over the burgundy hero; burgundy elsewhere. */
+function Launcher({ open, setOpen, onHome }: { open: boolean; setOpen: (open: boolean) => void; onHome: boolean }) {
   const launcher = useRef<HTMLButtonElement>(null)
   const unseen = useUnseenReply(open)
   const teaser = useTeaser(open)
@@ -108,11 +110,14 @@ function Launcher({ open, setOpen }: { open: boolean; setOpen: (open: boolean) =
         aria-expanded={open}
         aria-controls="mouneh-chat"
         className={cn(
-          "chat-launcher m-press fixed end-5 bottom-5 z-40 grid size-[62px] place-items-center rounded-full bg-brand-burgundy text-brand-cream shadow-[0_10px_26px_rgb(122_31_43/0.4)] outline-none focus-visible:ring-4 focus-visible:ring-brand-orange/60 max-sm:end-4 max-sm:bottom-4 max-sm:size-[54px]",
+          "chat-launcher m-press fixed end-5 bottom-5 z-40 grid size-[62px] place-items-center rounded-full outline-none focus-visible:ring-4 focus-visible:ring-brand-orange/60 max-sm:end-4 max-sm:bottom-4 max-sm:size-[54px]",
+          onHome
+            ? "bg-white text-brand-burgundy shadow-[0_10px_26px_rgb(43_26_20/0.3)]"
+            : "bg-brand-burgundy text-brand-cream shadow-[0_10px_26px_rgb(122_31_43/0.4)]",
           open && "max-sm:hidden",
         )}
       >
-        {teaser.visible && <span aria-hidden="true" className="chat-breathe absolute inset-0 rounded-full bg-brand-burgundy" />}
+        {teaser.visible && <span aria-hidden="true" className={cn("chat-breathe absolute inset-0 rounded-full", onHome ? "bg-white" : "bg-brand-burgundy")} />}
         <span key={open ? "x" : "chat"} className="chat-launcher-icon relative grid place-items-center">
           {open ? <X className="size-6" strokeWidth={2.25} aria-hidden="true" /> : <MessageCircleText className="size-7" strokeWidth={1.9} aria-hidden="true" />}
         </span>
