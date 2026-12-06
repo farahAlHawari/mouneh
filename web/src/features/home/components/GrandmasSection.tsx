@@ -1,10 +1,17 @@
-import { Link } from "react-router-dom"
+/**
+ * @component GrandmasSection
+ * @feature home
+ * @purpose Home page grandma cards and the featured grandma section.
+ * @rules Keep query, card count and destinations unchanged.
+ * @used-by HomePage
+ */
 import { Container } from "@/components/shared/Container"
 import { SectionTitle } from "@/components/shared/SectionTitle"
 import { StatusMessage } from "@/components/shared/StatusMessage"
 import { useHomeGrandmas } from "../api"
 import { GrandmaCard } from "./GrandmaCard"
 import { GrandmaOfTheMonth } from "./GrandmaOfTheMonth"
+import { SectionMoreLink } from "./SectionMoreLink"
 
 export function GrandmasSection() {
     const { data: grandmas = [], isPending, isError, refetch } = useHomeGrandmas()
@@ -19,9 +26,7 @@ export function GrandmasSection() {
                     <span className="sm:hidden">تعرف على جداتنا</span>
                     <span className="hidden sm:inline">جدّاتنا</span>
                 </SectionTitle>
-                <Link to="/grandmas" className="text-2xl/none font-light tracking-normal text-[#5c473e] hover:underline max-sm:text-xs/none max-sm:font-normal max-sm:text-brand-burgundy">
-                    عرض الكل
-                </Link>
+                <SectionMoreLink to="/grandmas" />
             </div>
 
             <div className="mt-6 max-sm:mt-4 xl:mt-[35px]">

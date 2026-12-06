@@ -3,7 +3,6 @@ import { BsInstagram } from "react-icons/bs"
 import { SlSocialFacebook } from "react-icons/sl"
 import { Container } from "@/components/shared/Container"
 import { ASSETS } from "@/lib/assets"
-import { ROUTES } from "@/lib/routes"
 import { BOXES_LINK, isSearchOnlyNavigation, NAV_LINKS } from "./NavLinks"
 
 const instagramUrl = "https://www.instagram.com/moneh_21?fqnt=bHkxNjU4dHo4dzVu&utm_source=qr"
@@ -62,9 +61,6 @@ export function Footer() {
                 <li>
                     <a href={instagramUrl} {...externalLink} className={contactLinkClass}>البريد الإلكتروني</a>
                 </li>
-                <li>
-                    <Link to={ROUTES.about} className={contactLinkClass}>من نحن</Link>
-                </li>
             </ul>
             </nav>
 
@@ -100,3 +96,10 @@ export function Footer() {
         </footer>
     )
 }
+/**
+ * @component Footer
+ * @feature foundation
+ * @purpose Shared Arabic footer links and social contacts.
+ * @rules Keep external links unchanged and do not add «من نحن» after it moved to Navbar.
+ * @used-by MainLayout
+ */

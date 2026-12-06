@@ -9,7 +9,7 @@ const stories = [
   {
     title: "حكايتنا بلشت من طعم البيت",
     description: "بداية مونة كانت من إيماننا إنه طعم البيت وتفاصيله بيستاهلوا يضلوا قريبين منا...",
-    image: "grandma-portrait.jpg",
+    image: "/images/photo1.jpg",
     alt: "جدّة تبتسم في باحة البيت",
     height: 458,
     descriptionWidth: 488,
@@ -18,7 +18,7 @@ const stories = [
   {
     title: "من مطبخ تيتة لبيوتكم",
     description: "لهيك جمّعنالكم حبنا لهالتفاصيل الأصيلة ضمن متجر إلكتروني ومنقدّملكم تجربة بتجمع بين المونة الموسمية والطبخات البيتية المحضّرة بإيدين جدّاتنا..",
-    image: "homemade-pantry.jpg",
+    image: "/images/photo2.jpg",
     alt: "مرطبانات المونة والزيتون وورق العنب على مائدة",
     height: 421,
     descriptionWidth: 520,
@@ -27,7 +27,7 @@ const stories = [
   {
     title: "ورا كل أكلة... حكاية تيتة",
     description: "منختار منتجاتنا بعناية ومنعرّفكم على كل تيتة وقصتها لتكونوا أقرب لإيدها وصوتها وتفاصيلها، ويكون طلبكم مو مجرّد بوكس فيه منتجات، بل تجربة بتقرّبكم من طعم البيت وحنانه وين ما كنتوا.",
-    image: "grandma-cooking.jpg",
+    image: "/images/photo3.jpg",
     alt: "جدّة تحضّر ورق العنب",
     height: 448,
     descriptionWidth: 540,
@@ -68,11 +68,12 @@ export function AboutPage() {
               )}
             </div>
             <img
-              src={`/images/about/${story.image}`}
+              src={story.image}
               alt={story.alt}
               width={580}
               height={story.height}
-              className="h-full w-full object-cover md:col-start-2 md:row-start-1 md:group-even:col-start-1"
+              style={{ aspectRatio: `580 / ${story.height}` }}
+              className="h-auto w-full object-cover md:h-full md:col-start-2 md:row-start-1 md:group-even:col-start-1"
             />
           </section>
         ))}
@@ -80,3 +81,10 @@ export function AboutPage() {
     </Container>
   )
 }
+/**
+ * @page AboutPage
+ * @feature about
+ * @purpose Render the existing «من نحن» story sections with the three approved photos.
+ * @used-by /about
+ * @rules Keep section order, dimensions, spacing and existing animations.
+ */

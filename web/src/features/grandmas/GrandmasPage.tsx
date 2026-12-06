@@ -20,7 +20,7 @@ export function GrandmasPage() {
         <GrandmasBanner />
       </Container>
 
-      <Container>
+      <Container className="max-w-[1391px]">
         <section
           aria-labelledby="grandmas-list-title"
           className="flex flex-col gap-6"

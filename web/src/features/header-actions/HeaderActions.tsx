@@ -3,7 +3,7 @@
  * @feature header-actions
  * @purpose Contract #3: header buttons — profile, notifications (unread count), cart (line count), in Figma order.
  * @rules The icon of the current page is burgundy (Figma). /account* and /notifications show GuestPage to a visitor.
- *        On phones, the profile link is in the navigation drawer.
+ *        Below desktop, the profile link is in the navigation drawer.
  *        Also mounts what every page needs: the opening Splash (shared/splash), CartFeedback, the session cache guard, the notifications socket (customers)
  *        the «مساعد مونة» chat (shared/chatbot, lazy: its own chunk, socket opened on first use) and (dev only) the query devtools
  *        (bottom right, away from the chat button at the bottom left).
@@ -33,7 +33,7 @@ const Devtools = import.meta.env.DEV
   ? lazy(() => import("@tanstack/react-query-devtools").then((m) => ({ default: m.ReactQueryDevtools })))
   : null
 
-const compactAction = "max-sm:bg-transparent max-sm:hover:bg-brand-sand/70"
+const compactAction = "max-xl:bg-transparent max-xl:hover:bg-brand-sand/70"
 
 export function HeaderActions() {
   useSessionCache()
@@ -43,8 +43,8 @@ export function HeaderActions() {
   const { pathname } = useLocation()
   const onNotifications = pathname === "/notifications"
   return (
-    <div className="flex items-center gap-2 max-sm:col-start-3 max-sm:row-start-1 max-sm:justify-self-end max-sm:gap-1">
-      <Action to="/account" label="حسابي" icon={User} active={pathname.startsWith("/account")} className="max-sm:hidden" />
+    <div className="flex items-center gap-2 max-xl:col-start-3 max-xl:row-start-1 max-xl:justify-self-end">
+      <Action to="/account" label="حسابي" icon={User} active={pathname.startsWith("/account")} className="max-xl:hidden" />
       <Action to="/notifications" label="الإشعارات" icon={Bell} count={unread} active={onNotifications} className={compactAction} motion="m-swing" />
       <Action to="/cart" label="سلة التسوق" icon={ShoppingCart} count={cartCount} active={pathname === "/cart"} className={compactAction} motion="m-hop" cartTarget />
       <Splash />
@@ -84,7 +84,7 @@ function Action({ to, label, icon: Icon, count = 0, active, className, motion, c
       aria-current={active ? "page" : undefined}
       data-cart-target={cartTarget || undefined}
       className={cn(
-        "m-press relative grid size-9 place-items-center rounded-lg bg-brand-sand outline-none hover:bg-brand-sand/70 focus-visible:ring-2 focus-visible:ring-brand-orange sm:size-10 xl:size-[50px]",
+        "m-press relative grid size-9 place-items-center rounded-lg bg-brand-sand outline-none hover:bg-brand-sand/70 focus-visible:ring-2 focus-visible:ring-brand-orange sm:size-10 max-xl:size-10 xl:size-[50px]",
         active ? "text-brand-burgundy" : "text-brand-ink",
         className,
       )}

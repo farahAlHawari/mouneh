@@ -1,3 +1,10 @@
+/**
+ * @component MobileNav
+ * @feature foundation
+ * @purpose Responsive navigation drawer for mobile and tablet widths.
+ * @rules Preserve Sheet open/close motion and expose account navigation in the drawer.
+ * @used-by Navbar
+ */
 import { useState } from "react"
 import { Link, NavLink, useLocation } from "react-router-dom"
 import { ArrowLeft, MenuIcon, XIcon } from "lucide-react"
@@ -35,7 +42,7 @@ export function MobileNav() {
             <Button
             variant="ghost"
             size="icon"
-            className="size-10 rounded-lg max-sm:col-start-1 max-sm:row-start-1 max-sm:size-8 max-sm:justify-self-start xl:hidden"
+            className="size-10 rounded-lg max-xl:col-start-1 max-xl:row-start-1 max-xl:justify-self-start xl:hidden"
             aria-label="فتح القائمة"
             >
             <MenuIcon className="size-5" />
@@ -75,7 +82,7 @@ export function MobileNav() {
                     </NavLink>
                 </li>
                 ))}
-                <li className="sm:hidden">
+                <li>
                     <NavLink to="/account" onClick={() => setOpen(false)} className={mobileLinkClass}>
                         حسابي
                     </NavLink>

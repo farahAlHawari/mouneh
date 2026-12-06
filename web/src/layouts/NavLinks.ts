@@ -1,3 +1,9 @@
+/**
+ * @module NavLinks
+ * @feature foundation
+ * @purpose Shared destination and label definitions for primary navigation.
+ * @rules Keep desktop/mobile ordering aligned; «من نحن» is last in the primary menu.
+ */
 import { ROUTES } from "@/lib/routes"
 import { parsePath, type Location } from "react-router-dom"
 
@@ -27,4 +33,5 @@ export const MENU_LINKS: readonly NavLinkItem[] = [
   ...NAV_LINKS,
   { to: ROUTES.shipping, label: "الشحن الخارجي" },
   { to: "/events", label: "المناسبات" },
+  { to: ROUTES.about, label: "من نحن" },
 ]

@@ -1,4 +1,6 @@
-import { Navigate, useLocation, useParams } from "react-router-dom"
+import { isAxiosError } from "axios"
+import { Link, Navigate, useLocation, useParams } from "react-router-dom"
+import { Button } from "@/components/ui/button"
 import { Container } from "@/components/shared/Container"
 import { Breadcrumb } from "@/components/shared/product-detail/Breadcrumb"
 import { DetailSummary } from "@/components/shared/product-detail/DetailSummary"
@@ -19,6 +21,16 @@ export function ProductDetailPage() {
   const query = useCatalogProduct(productId)
   const related = useRelatedProducts(query.data)
   if (!query.data) {
+    if (query.isError && isAxiosError(query.error) && query.error.response?.status === 404) {
+      return (
+        <Container className="py-8">
+          <div role="alert" className="rounded-2xl border border-brand-sand bg-white/60 p-10 text-center text-brand-ink/70">
+            <p>هذا المنتج غير موجود أو لم يعد متاحاً.</p>
+            <Button asChild className="mt-4"><Link to="/products">العودة إلى المنتجات</Link></Button>
+          </div>
+        </Container>
+      )
+    }
     return (
       <Container className={query.isPending ? "min-h-svh py-8" : "py-8"}>
         <StatusMessage onRetry={query.isError ? () => void query.refetch() : undefined}>

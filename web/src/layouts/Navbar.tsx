@@ -1,3 +1,10 @@
+/**
+ * @component Navbar
+ * @feature foundation
+ * @purpose Shared desktop and mobile/tablet navigation shell.
+ * @rules Keep desktop layout unchanged; center the brand between mobile/tablet controls.
+ * @used-by MainLayout
+ */
 import { Link, NavLink, useLocation } from "react-router-dom"
 import { HeaderActions } from "@/features/header-actions/HeaderActions"
 import { Container } from "@/components/shared/Container"
@@ -14,8 +21,8 @@ export function Navbar() {
 
     return (
         <header className="sticky top-0 z-40 bg-brand-paper">
-        <Container className="flex h-18 max-w-[1440px] items-center justify-between gap-2 max-sm:grid max-sm:h-22 max-sm:grid-cols-[44px_1fr_80px] xl:grid xl:h-[107px] xl:grid-cols-[1fr_auto_1fr] min-[1440px]:px-[55px]">
-            <Link to="/" aria-label="مونة — الصفحة الرئيسية" className="shrink-0 justify-self-start max-sm:col-start-2 max-sm:row-start-1 max-sm:justify-self-center">
+        <Container className="relative flex h-18 max-w-[1440px] items-center justify-between gap-2 max-xl:grid max-xl:h-16 max-xl:grid-cols-[1fr_auto_1fr] xl:grid xl:h-[107px] xl:grid-cols-[1fr_auto_1fr] min-[1440px]:px-[55px]">
+            <Link to="/" aria-label="مونة — الصفحة الرئيسية" className="shrink-0 justify-self-start max-xl:col-start-2 max-xl:row-start-1 max-xl:justify-self-center">
             <img src={ASSETS.logo} alt="مونة" width={166} height={68} className="h-11 w-auto xl:h-[67px]" />
             </Link>
 
@@ -44,7 +51,7 @@ export function Navbar() {
             </ul>
             </nav>
 
-            <div className="flex shrink-0 items-center gap-2 justify-self-end max-sm:contents">
+            <div className="flex shrink-0 items-center gap-2 justify-self-end max-xl:contents">
             <HeaderActions />
             <MobileNav />
             </div>

@@ -1,3 +1,10 @@
+/**
+ * @component GrandmaCard
+ * @feature home
+ * @purpose Grandma card with portrait, details and profile link.
+ * @rules Use the Figma portrait crop and frame without changing card behavior or motion.
+ * @used-by GrandmasSection
+ */
 import { Link } from "react-router-dom"
 import { Rating } from "@/components/shared/Rating"
 import { Button } from "@/components/ui/button"
@@ -18,7 +25,7 @@ export function GrandmaCard({ grandma }: GrandmaCardProps) {
         src={grandma.image ?? ASSETS.grandmaIcon}
         alt=""
         loading="lazy"
-        className="mx-auto h-28 w-auto object-contain max-sm:size-[88px] max-sm:rounded-full max-sm:border-[5px] max-sm:border-[#CDB690] max-sm:object-cover max-sm:object-[50%_20%] xl:h-[140px]"
+        className="mx-auto size-[138.67px] max-w-none shrink-0 rounded-full border-[4.78px] border-[#CBB48E] object-cover object-[50%_20%]"
       />
 
       <h3 className="mt-4 text-2xl leading-[29px] font-bold text-brand-ink max-sm:mt-3 max-sm:text-base/5">
