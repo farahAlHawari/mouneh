@@ -3,6 +3,7 @@
  * @feature my-subscriptions
  * @purpose «اشتراكاتي»: current / past tabs with counters and subscription cards (two per page as drawn).
  * @rules Tab and page live in the URL (?tab=past&page=). Pending payment counts as current.
+ *        Card + header from shared AccountSection (the title was outside the card), empty tab from shared EmptyState.
  *        Motion: the cards rise one after the other when the tab or page changes.
  * @data useMySubscriptions (lists), useSubscriptions (details of the visible cards, for the next delivery)
  * @used-by router (/account/subscriptions)
@@ -10,6 +11,8 @@
  */
 import "@/shared/styles/motion.css"
 import { ChevronLeft, Package } from "lucide-react"
+import { AccountSection } from "@/shared/ui/AccountSection"
+import { EmptyState } from "@/shared/ui/EmptyState"
 import { Link, useSearchParams } from "react-router-dom"
 import { ASSETS } from "@/lib/assets"
 import type { Subscription } from "@/shared/types/api"
@@ -38,12 +41,7 @@ export function MySubscriptionsPage() {
     setParams({ ...(next === "past" && { tab: next }), ...(nextPage > 1 && { page: String(nextPage) }) }, { preventScrollReset: true })
 
   return (
-    <>
-      <h1 className="flex items-center gap-3 text-[22px] leading-none font-bold text-brand-burgundy">
-        <Package className="size-8" strokeWidth={1.5} aria-hidden="true" />
-        {L.title}
-      </h1>
-      <p className="mt-3 text-base leading-none font-light text-(--b-text-subtle)">{L.subtitle}</p>
+    <AccountSection id="subscriptions-title" icon={Package} title={L.title} subtitle={L.subtitle}>
 
       <FilterTabs
         label={L.filters}
@@ -58,15 +56,7 @@ export function MySubscriptionsPage() {
         <QueryGate queries={[subscriptions]} skeleton={<SubscriptionListSkeleton />}>
           {() =>
             visible.length === 0 ? (
-              <div className="flex flex-col items-center gap-5 rounded-[20px] border border-(--b-stroke) bg-brand-cream py-14 text-center">
-                <p className="text-lg font-light text-(--b-text-soft)">{L.empty[tab]}</p>
-                <Link
-                  to="/subscriptions"
-                  className="grid h-[46px] place-items-center rounded-[10px] bg-brand-burgundy px-8 text-base font-light text-(--b-on-primary) outline-none hover:opacity-90 focus-visible:ring-2 focus-visible:ring-brand-orange"
-                >
-                  {L.browse}
-                </Link>
-              </div>
+              <EmptyState key={tab} icon={Package} message={L.empty[tab]} action={{ label: L.browse, to: "/subscriptions" }} />
             ) : (
               <>
                 <ul key={`${tab}-${page}`} className="m-stagger flex flex-col gap-6">
@@ -82,7 +72,7 @@ export function MySubscriptionsPage() {
           }
         </QueryGate>
       </div>
-    </>
+    </AccountSection>
   )
 }
 

@@ -4,12 +4,15 @@
  * @purpose «عناويني»: list, add, edit, delete (with confirmation) and set as default.
  * @rules The API has no address name, so the card title is the delivery zone (ك1). Set default = PUT with is_default true.
  *        Add / edit / delete dialogs are not designed (ط1).
+ *        Card + header from shared AccountSection, empty list from shared EmptyState (with «إضافة عنوان»).
  *        Motion: cards rise in one after the other; a saved card (added, edited, made default) flashes once.
  * @data shared/address hooks
  * @used-by router (/account/addresses)
  * @spec concept §3.9-ب · Figma «الحساب الشخصي(عناويني)»
  */
 import "@/shared/styles/motion.css"
+import { AccountSection } from "@/shared/ui/AccountSection"
+import { EmptyState } from "@/shared/ui/EmptyState"
 import { useRef, useState } from "react"
 import { CircleCheck, House, MapPin, Pencil, Phone, Plus, Star, Trash2, type LucideIcon } from "lucide-react"
 import { cn } from "@/lib/utils"
@@ -52,15 +55,12 @@ export function AddressesPage() {
   }
 
   return (
-    <section aria-labelledby="addresses-title" className="rounded-[22px] border border-(--b-stroke) bg-brand-cream/60 p-4 sm:p-5">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 id="addresses-title" className="flex items-center gap-3 text-2xl leading-none font-bold text-brand-burgundy">
-            <MapPin className="size-6" strokeWidth={1.6} aria-hidden="true" />
-            {L.title}
-          </h1>
-          <p className="mt-3 text-base leading-none font-light text-(--b-text-subtle)">{L.subtitle}</p>
-        </div>
+    <AccountSection
+      id="addresses-title"
+      icon={MapPin}
+      title={L.title}
+      subtitle={L.subtitle}
+      action={
         <button
           type="button"
           onClick={() => open({ kind: "add" })}
@@ -69,14 +69,15 @@ export function AddressesPage() {
           <Plus className="size-4" aria-hidden="true" />
           {L.add}
         </button>
-      </div>
+      }
+    >
       {error && !dialog && <FormAlert className="mt-4">{error}</FormAlert>}
 
       <div className="mt-4">
         <QueryGate queries={[addresses, zones]} skeleton={<AddressesSkeleton />}>
           {() =>
             addresses.data?.length === 0 ? (
-              <p className="py-10 text-center text-base font-light text-(--b-text-soft)">{L.empty}</p>
+              <EmptyState icon={MapPin} message={L.empty} action={{ label: L.add, onClick: () => open({ kind: "add" }) }} />
             ) : (
               <ul className="m-stagger flex flex-col gap-4">
                 {addresses.data?.map((address) => (
@@ -140,7 +141,7 @@ export function AddressesPage() {
           </DialogButton>
         </div>
       </IconDialog>
-    </section>
+    </AccountSection>
   )
 }
 
