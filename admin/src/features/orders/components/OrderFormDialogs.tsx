@@ -9,18 +9,19 @@
  * @rules - Client checks mirror the Swagger limits only; the Backend validates (422) and decides
  *          the rules (409, e.g. refund above the paid amount).
  *        - Mounted only while open (FormDialog), so each opening starts fresh.
- * @uses FormDialog, TextField, NumberField, TextareaField
+ *        - Forms run on react-hook-form + zodResolver (useZodForm, schemas in order-forms.schema).
+ * @uses FormDialog, TextField, NumberField, TextareaField, useZodForm
  * @used-by OrderActionsBar
  */
-import { useState } from "react"
-
 import { ordersLabels } from "@/features/orders/labels"
 import type { RefundRequest, ShipmentRequest } from "@/features/orders/types/order-api.types"
 import type { OrderDetails } from "@/features/orders/types/order.types"
+import { deliveryNoteSchema, refundSchema, shipmentSchema } from "@/features/orders/validation/order-forms.schema"
 import { FormDialog } from "@/shared/components/form-dialog/FormDialog"
 import { NumberField } from "@/shared/components/form-fields/NumberField"
 import { TextareaField } from "@/shared/components/form-fields/TextareaField"
 import { TextField } from "@/shared/components/form-fields/TextField"
+import { useZodForm } from "@/shared/lib/forms/use-zod-form"
 import { formatAmount } from "@/shared/lib/format/number"
 
 const a = ordersLabels.actions
@@ -32,9 +33,10 @@ type DialogProps<TBody> = {
 }
 
 export function ShipmentDialog({ order, onClose, onSubmit }: DialogProps<ShipmentRequest>) {
-  const [tracking, setTracking] = useState(order.shipping?.tracking_number ?? "")
-  const [company, setCompany] = useState(order.shipping?.shipping_company_name ?? "")
-  const [error, setError] = useState<string>()
+  const { values, set, error, valid } = useZodForm(shipmentSchema, {
+    tracking: order.shipping?.tracking_number ?? "",
+    company: order.shipping?.shipping_company_name ?? "",
+  })
 
   return (
     <FormDialog
@@ -42,12 +44,8 @@ export function ShipmentDialog({ order, onClose, onSubmit }: DialogProps<Shipmen
       description={a.shipmentDescription}
       onClose={onClose}
       onSubmit={async () => {
-        const trackingNumber = tracking.trim()
-        if (!trackingNumber) {
-          setError(a.trackingRequired)
-          return false
-        }
-        await onSubmit({ tracking_number: trackingNumber, shipping_company_name: company.trim() || null })
+        if (!(await valid())) return false
+        await onSubmit({ tracking_number: values.tracking.trim(), shipping_company_name: values.company.trim() || null })
       }}
     >
       <TextField
@@ -56,49 +54,44 @@ export function ShipmentDialog({ order, onClose, onSubmit }: DialogProps<Shipmen
         required
         dir="ltr"
         maxLength={100}
-        value={tracking}
-        error={error}
-        onChange={(event) => {
-          setTracking(event.target.value)
-          setError(undefined)
-        }}
+        value={values.tracking}
+        error={error("tracking")}
+        onChange={(event) => set("tracking", event.target.value)}
       />
       <TextField
         label={a.shippingCompany}
         apiField="shipping_company_name"
         maxLength={100}
-        value={company}
-        onChange={(event) => setCompany(event.target.value)}
+        value={values.company}
+        onChange={(event) => set("company", event.target.value)}
       />
     </FormDialog>
   )
 }
 
 export function DeliveryNoteDialog({ order, onClose, onSubmit }: DialogProps<string | null>) {
-  const [note, setNote] = useState(order.delivery_responsible_note ?? "")
+  const { values, set } = useZodForm(deliveryNoteSchema, { note: order.delivery_responsible_note ?? "" })
 
   return (
     <FormDialog
       title={a.deliveryNoteTitle}
       description={a.deliveryNoteDescription}
       onClose={onClose}
-      onSubmit={() => onSubmit(note.trim() || null)}
+      onSubmit={() => onSubmit(values.note.trim() || null)}
     >
       <TextareaField
         label={a.deliveryNote}
         apiField="delivery_responsible_note"
         maxLength={500}
-        value={note}
-        onChange={(event) => setNote(event.target.value)}
+        value={values.note}
+        onChange={(event) => set("note", event.target.value)}
       />
     </FormDialog>
   )
 }
 
 export function RefundDialog({ order, onClose, onSubmit }: DialogProps<RefundRequest>) {
-  const [amount, setAmount] = useState("")
-  const [reason, setReason] = useState("")
-  const [errors, setErrors] = useState<{ amount?: string; reason?: string }>({})
+  const { values, set, error, valid } = useZodForm(refundSchema, { amount: "", reason: "" })
 
   return (
     <FormDialog
@@ -107,15 +100,8 @@ export function RefundDialog({ order, onClose, onSubmit }: DialogProps<RefundReq
       submitLabel={a.refund}
       onClose={onClose}
       onSubmit={async () => {
-        const value = Number(amount)
-        const trimmedReason = reason.trim()
-        const next = {
-          amount: Number.isFinite(value) && value > 0 && Math.abs(Math.round(value * 100) - value * 100) < 1e-6 ? undefined : a.amountInvalid,
-          reason: trimmedReason ? undefined : a.refundReasonRequired,
-        }
-        setErrors(next)
-        if (next.amount || next.reason) return false
-        await onSubmit({ amount: value, reason: trimmedReason })
+        if (!(await valid())) return false
+        await onSubmit({ amount: Number(values.amount), reason: values.reason.trim() })
       }}
     >
       <NumberField
@@ -124,18 +110,18 @@ export function RefundDialog({ order, onClose, onSubmit }: DialogProps<RefundReq
         required
         min={0.01}
         step={0.01}
-        value={amount}
-        error={errors.amount}
-        onChange={(event) => setAmount(event.target.value)}
+        value={values.amount}
+        error={error("amount")}
+        onChange={(event) => set("amount", event.target.value)}
       />
       <TextareaField
         label={a.refundReason}
         apiField="reason"
         required
         maxLength={1000}
-        value={reason}
-        error={errors.reason}
-        onChange={(event) => setReason(event.target.value)}
+        value={values.reason}
+        error={error("reason")}
+        onChange={(event) => set("reason", event.target.value)}
       />
     </FormDialog>
   )

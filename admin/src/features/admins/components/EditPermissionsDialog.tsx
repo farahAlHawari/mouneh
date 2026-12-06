@@ -7,10 +7,11 @@
  * @rules - Not offered for Super Admin accounts (full access) or for the signed-in admin.
  *        - Full replacement. The picker already adds the view key an edit key needs; the Backend adds it too
  *          (2026-12-05), and the list refetches after saving, so it shows what the server stored.
- * @uses FormDialog, PermissionPicker, usePermissionCatalog, useReplacePermissions
+ *        - At least one permission (Zod through useZodForm / react-hook-form).
+ * @uses FormDialog, PermissionPicker, usePermissionCatalog, useReplacePermissions, useZodForm
  * @used-by AdminsPage
  */
-import { useState } from "react"
+import { z } from "zod"
 
 import { PERMISSION_CATALOG } from "@/app/config/permission-catalog"
 import { usePermissionCatalog, useReplacePermissions } from "@/features/admins/hooks/useAdmins"
@@ -19,12 +20,14 @@ import type { Admin } from "@/features/admins/types/admin.types"
 import { FormDialog } from "@/shared/components/form-dialog/FormDialog"
 import { PermissionPicker } from "@/shared/components/permission-picker/PermissionPicker"
 import { ApiError } from "@/shared/lib/api/api-error"
+import { useZodForm } from "@/shared/lib/forms/use-zod-form"
+
+const permissionsSchema = z.object({ permissions: z.array(z.string()).min(1, { error: L.form.permissionsRequired }) })
 
 export function EditPermissionsDialog({ admin, onClose }: { admin: Admin; onClose: () => void }) {
   const catalog = usePermissionCatalog()
   const replace = useReplacePermissions(admin.id)
-  const [permissions, setPermissions] = useState<string[]>(admin.permissions)
-  const [error, setError] = useState<string | null>(null)
+  const { values, set, error, valid } = useZodForm(permissionsSchema, { permissions: admin.permissions })
 
   return (
     <FormDialog
@@ -34,26 +37,20 @@ export function EditPermissionsDialog({ admin, onClose }: { admin: Admin; onClos
       onClose={onClose}
       submitDisabled={catalog.isLoading}
       onSubmit={async () => {
-        if (permissions.length === 0) {
-          setError(L.form.permissionsRequired)
-          return false
-        }
-        const ids = catalog.toIds(permissions)
+        if (!(await valid())) return false
+        const ids = catalog.toIds(values.permissions)
         if (!ids) throw new ApiError("unknown", { message: catalog.error ? L.form.catalogueError : L.form.catalogueMismatch })
         await replace.run(ids)
       }}
     >
       <PermissionPicker
         catalog={PERMISSION_CATALOG}
-        value={permissions}
-        onChange={(next) => {
-          setPermissions(next)
-          setError(null)
-        }}
+        value={values.permissions}
+        onChange={(next) => set("permissions", next)}
       />
-      {(error || catalog.error) && (
+      {(error("permissions") || catalog.error) && (
         <p role="alert" className="text-sm text-destructive">
-          {error ?? `${L.form.catalogueError} ${catalog.error?.message ?? ""}`}
+          {error("permissions") ?? `${L.form.catalogueError} ${catalog.error?.message ?? ""}`}
         </p>
       )}
     </FormDialog>
