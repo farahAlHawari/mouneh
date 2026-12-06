@@ -48,6 +48,8 @@ export default defineConfig(({ command, mode, isPreview }) => {
         ? {
             "^/api(?:/|$)": { target, changeOrigin: true },
             "^/media(?:/|$)": { target, changeOrigin: true },
+            // Realtime (orders / notifications sockets): without it Vite answers /socket.io with the page itself.
+            "^/socket[.]io(?:/|$)": { target, changeOrigin: true, ws: true },
             "^/backend(?:/|$)": {
               target,
               changeOrigin: true,
