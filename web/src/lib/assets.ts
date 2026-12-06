@@ -1,5 +1,6 @@
 export const ASSETS = {
-  logo: "/images/logo.png",
+  // Burgundy logo: the dashboard SVG (admin/src/assets/brand/logo.svg) with the «مونة» wordmark in burgundy, sharp at any size.
+  logo: "/images/logo-mouneh.svg",
   logoLight: "/images/logo-mouneh-light.png",
   subscriptionHero: "/images/subscription-hero-508.webp",
   subscriptionDecoration: "/images/subscription-decoration-380.webp",

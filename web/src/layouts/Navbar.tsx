@@ -1,3 +1,10 @@
+/**
+ * @component Navbar
+ * @purpose الهيدر الثابت: اللوغو، روابط التنقل (MENU_LINKS)، HeaderActions، وقائمة الموبايل.
+ * @rules بالرئيسية خمري بنقش الهوية واللوغو البيج (logoLight)؛ بباقي الصفحات ورقي واللوغو الخمري
+ *        (ASSETS.logo = SVG لوغو الداشبورد، دقة عالية).
+ * @used-by MainLayout
+ */
 import { Link, NavLink, useLocation } from "react-router-dom"
 import { HeaderActions } from "@/features/header-actions/HeaderActions"
 import { Container } from "@/components/shared/Container"
@@ -19,7 +26,7 @@ export function Navbar() {
         <header className={cn("sticky top-0 z-40", onHome ? "wine-pattern bg-brand-burgundy" : "bg-brand-paper")}>
         <Container className="flex h-18 max-w-[1440px] items-center justify-between gap-2 max-sm:grid max-sm:h-22 max-sm:grid-cols-[44px_1fr_80px] xl:grid xl:h-[107px] xl:grid-cols-[1fr_auto_1fr] min-[1440px]:px-[55px]">
             <Link to="/" aria-label="مونة — الصفحة الرئيسية" className="shrink-0 justify-self-start max-sm:col-start-2 max-sm:row-start-1 max-sm:justify-self-center">
-            <img src={onHome ? ASSETS.logoLight : ASSETS.logo} alt="مونة" width={onHome ? 285 : 166} height={onHome ? 132 : 68} className="h-11 w-auto xl:h-[67px]" />
+            <img src={onHome ? ASSETS.logoLight : ASSETS.logo} alt="مونة" width={onHome ? 285 : 188} height={onHome ? 132 : 90} className="h-11 w-auto xl:h-[67px]" />
             </Link>
 
             <nav aria-label="التنقل الرئيسي" className="hidden xl:block">
