@@ -75,6 +75,11 @@ function SubscriptionCheckoutPageContent({ plan, paymentMethods, addresses }: {
   })
   const submitting = isSubmitting || createSubscription.isPending
   const error = transitionError || (createSubscription.error && getSubscriptionErrorMessage(createSubscription.error))
+  const disableReason = addresses.length === 0
+    ? "أضف عنوان توصيل لإكمال الاشتراك."
+    : paymentMethods.length === 0
+      ? "اختر طريقة الدفع للمتابعة."
+      : ""
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -182,9 +187,24 @@ function SubscriptionCheckoutPageContent({ plan, paymentMethods, addresses }: {
               <Link to={ROUTES.subscriptionPlan(plan.id)}>العودة لتفاصيل الاشتراك</Link>
             </Button>
           </div>
+          {disableReason && (
+            <p role="status" className="text-sm leading-6 text-brand-burgundy lg:col-start-1">
+              {disableReason}
+              {addresses.length === 0 && (
+                <Link className="ms-2 underline underline-offset-4" to="/account/addresses">إضافة عنوان</Link>
+              )}
+            </p>
+          )}
           {error && <p role="alert" className="text-base text-brand-burgundy lg:col-start-1">{error}</p>}
         </form>
       </Container>
     </div>
   )
 }
+/**
+ * @page SubscriptionCheckoutPage
+ * @feature subscriptions
+ * @purpose Complete a subscription with date, address and electronic payment.
+ * @rules Preserve checkout API and validation; disabled actions explain the missing field.
+ * @used-by /subscriptions/:planId/checkout
+ */

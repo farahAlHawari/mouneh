@@ -24,7 +24,17 @@ export function SubscriptionDetailPage() {
   const { planId = "" } = useParams()
   const { data: plan, error, isPending, refetch } = useSubscriptionPlan(planId)
 
-  if (!planId || isNotFound(error)) return <Navigate to={ROUTES.subscriptions} replace />
+  if (!planId) return <Navigate to={ROUTES.subscriptions} replace />
+  if (isNotFound(error)) {
+    return (
+      <Container className="py-8">
+        <div role="alert" className="rounded-2xl border border-brand-sand bg-white/60 p-10 text-center text-brand-ink/70">
+          <p>خطة الاشتراك غير موجودة أو لم تعد متاحة.</p>
+          <Button asChild className="mt-4"><Link to={ROUTES.subscriptions}>العودة إلى الاشتراكات</Link></Button>
+        </div>
+      </Container>
+    )
+  }
   if (!plan) {
     return (
       <div className={isPending ? "min-h-svh" : undefined}>

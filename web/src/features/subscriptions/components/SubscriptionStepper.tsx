@@ -10,7 +10,7 @@ export function SubscriptionStepper({ currentStep }: { currentStep: 1 | 2 }) {
       "relative isolate flex min-h-[106px] w-full items-center",
       isPayment ? "max-w-[700px]" : "max-w-[625px] sm:ps-7",
     )}>
-      <img src={ASSETS.subscriptionSteps} alt="" width={540} height={138} className="absolute inset-y-0 left-0 -z-10 hidden h-full w-[300px] rounded-2xl object-fill sm:block" />
+      <img src={ASSETS.subscriptionSteps} alt="" width={540} height={138} className="absolute inset-y-0 end-0 -z-10 hidden h-full w-[300px] rounded-2xl object-fill sm:block" />
       <ol aria-label="خطوات إتمام الاشتراك" className={cn("flex w-full items-start", isPayment ? "max-w-[440px]" : "max-w-[390px]")}>
         {CHECKOUT_STEPS.map((label, index) => {
           const number = index + 1
@@ -47,3 +47,10 @@ export function SubscriptionStepper({ currentStep }: { currentStep: 1 | 2 }) {
     </div>
   )
 }
+/**
+ * @component SubscriptionStepper
+ * @feature subscriptions
+ * @purpose Shared two/three-step checkout progress indicator.
+ * @rules Reserve layout space for the ornament and preserve existing states and transitions.
+ * @used-by SubscriptionCheckoutPage
+ */

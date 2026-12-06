@@ -1,5 +1,6 @@
 /**
  * @component Footer
+ * @feature foundation
  * @purpose فوتر الموقع: اللوغو، روابط سريعة (الصفحات + الصناديق)، تواصل معنا، السوشال.
  * @rules حسب Figma: «من نحن» بالهيدر بس، مش بالفوتر.
  * @used-by MainLayout

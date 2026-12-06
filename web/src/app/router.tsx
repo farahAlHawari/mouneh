@@ -47,7 +47,7 @@ const routes: RouteObject[] = [
         Component: RouteLoading,
         HydrateFallback: RouteLoading,
       },
-      { path: "*", element: <Navigate to="/" replace /> },
+      { path: "*", ...lazyPage(() => import("@/features/not-found/NotFoundPage").then((m) => m.NotFoundPage)) },
       { path: "events", ...lazyPage(() => import("@/features/occasions/OccasionsPage").then((m) => m.OccasionsPage)) },
       { path: "cart", ...lazyPage(() => import("@/features/cart/pages/CartPage").then((m) => m.CartPage)) }, // Part B (E4)
       {

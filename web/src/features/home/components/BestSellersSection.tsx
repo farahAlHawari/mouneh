@@ -1,9 +1,16 @@
-import { Link } from "react-router-dom"
+/**
+ * @component BestSellersSection
+ * @feature home
+ * @purpose Home page best-selling product cards.
+ * @rules Keep query, card count and destinations unchanged.
+ * @used-by HomePage
+ */
 import { Container } from "@/components/shared/Container"
 import { ProductCard } from "@/components/shared/ProductCard"
 import { SectionTitle } from "@/components/shared/SectionTitle"
 import { StatusMessage } from "@/components/shared/StatusMessage"
 import { useBestSellers } from "../api"
+import { SectionMoreLink } from "./SectionMoreLink"
 
 export function BestSellersSection() {
     const { data: products = [], isPending, isError, refetch } = useBestSellers()
@@ -15,9 +22,7 @@ export function BestSellersSection() {
         <Container className="max-w-[1404px]">
             <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2">
                 <SectionTitle id="best-sellers-title" className="max-sm:text-xl/6 max-sm:font-bold">الأكثر طلباً من عند التيتة</SectionTitle>
-                <Link to="/products" className="text-2xl/none font-bold tracking-normal text-[#5c473e] hover:underline max-sm:text-xs/none max-sm:font-normal max-sm:text-brand-burgundy">
-                    عرض الكل
-                </Link>
+                <SectionMoreLink to="/products" />
             </div>
 
             <div className="mt-6 max-sm:mt-4 xl:mt-[35px]">

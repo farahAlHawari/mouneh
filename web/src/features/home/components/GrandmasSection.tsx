@@ -4,13 +4,13 @@
  * @rules العنوان «تعرف على جداتنا» بكل المقاسات (Figma). ما بيطلع إذا ما في جدات.
  * @used-by HomePage
  */
-import { Link } from "react-router-dom"
 import { Container } from "@/components/shared/Container"
 import { SectionTitle } from "@/components/shared/SectionTitle"
 import { StatusMessage } from "@/components/shared/StatusMessage"
 import { useHomeGrandmas } from "../api"
 import { GrandmaCard } from "./GrandmaCard"
 import { GrandmaOfTheMonth } from "./GrandmaOfTheMonth"
+import { SectionMoreLink } from "./SectionMoreLink"
 
 export function GrandmasSection() {
     const { data: grandmas = [], isPending, isError, refetch } = useHomeGrandmas()
@@ -24,9 +24,7 @@ export function GrandmasSection() {
                 <SectionTitle id="grandmas-title" className="max-sm:text-xl/6 max-sm:font-bold">
                     تعرف على جداتنا
                 </SectionTitle>
-                <Link to="/grandmas" className="text-2xl/none font-light tracking-normal text-[#5c473e] hover:underline max-sm:text-xs/none max-sm:font-normal max-sm:text-brand-burgundy">
-                    عرض الكل
-                </Link>
+                <SectionMoreLink to="/grandmas" />
             </div>
 
             <div className="mt-6 max-sm:mt-4 xl:mt-[35px]">

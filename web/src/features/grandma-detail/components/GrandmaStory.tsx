@@ -35,13 +35,13 @@ export function GrandmaStory({ grandma }: GrandmaStoryProps) {
             أشهر وصفاتها
           </h2>
 
-          <ul className="mt-4 grid grid-cols-3 gap-3">
+          <ul className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
             {grandma.recipes.map((recipe) => (
               <li
                 key={recipe.id}
-                className="flex h-full flex-col items-center justify-center rounded-xl bg-brand-olive px-2 py-3 text-center"
+                className="flex min-h-[112px] h-full flex-col items-center justify-center rounded-xl bg-brand-olive px-3 py-4 text-center"
               >
-                <span className="text-2xl leading-tight font-light wrap-break-word text-brand-sand">
+                <span className="text-xl leading-tight font-light wrap-break-word text-brand-sand sm:text-2xl">
                   {recipe.title}
                 </span>
                 {recipe.description && <p className="mt-2 text-sm text-brand-sand">{recipe.description}</p>}
@@ -53,3 +53,10 @@ export function GrandmaStory({ grandma }: GrandmaStoryProps) {
     </div>
   )
 }
+/**
+ * @component GrandmaStory
+ * @feature grandma-detail
+ * @purpose Story, voice, and featured recipes for a grandma.
+ * @rules Keep existing content and use a responsive aligned recipe grid.
+ * @used-by GrandmaProfileHero
+ */

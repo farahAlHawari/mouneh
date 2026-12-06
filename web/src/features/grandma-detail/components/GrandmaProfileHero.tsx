@@ -1,3 +1,10 @@
+/**
+ * @component GrandmaProfileHero
+ * @feature grandma-detail
+ * @purpose Grandma portrait, profile facts, story and voice content.
+ * @rules Keep image container geometry; tune only crop position to reveal the face.
+ * @used-by GrandmaDetailPage
+ */
 import { ASSETS } from "@/lib/assets"
 import type { GrandmaDetail } from "../data"
 import { GrandmaStory } from "./GrandmaStory"
@@ -26,7 +33,7 @@ export function GrandmaProfileHero({ grandma }: GrandmaProfileHeroProps) {
             src={grandma.image ?? ASSETS.grandmaProfile}
             alt={grandma.name}
             fetchPriority="high"
-            className="aspect-3/2 w-full rounded-xl object-cover"
+            className="aspect-3/2 w-full rounded-xl object-cover object-top"
           />
 
           <div className="flex items-end justify-between gap-3">

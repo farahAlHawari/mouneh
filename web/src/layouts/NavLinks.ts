@@ -1,7 +1,7 @@
 /**
  * @module layouts/NavLinks
  * @purpose روابط التنقل المشتركة: الهيدر (MENU_LINKS) والموبايل والفوتر (NAV_LINKS + الصناديق).
- * @rules النصوص والترتيب حسب Figma «الصفحة الرئيسية».
+ * @rules النصوص والترتيب حسب Figma «الصفحة الرئيسية»؛ الديسكتوب والموبايل بنفس الترتيب، و«من نحن» آخر رابط.
  * @used-by Navbar, MobileNav, Footer
  */
 import { ROUTES } from "@/lib/routes"

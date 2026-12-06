@@ -98,7 +98,7 @@ export function PurchasePanel({ price, unit, product }: PurchasePanelProps) {
             id="quantity-label"
             className="text-xl leading-none font-normal text-brand-ink"
           >
-            الكمية ({unit})
+            الكمية{unit ? ` — ${unit}` : ""}
           </span>
 
           <div
@@ -169,3 +169,10 @@ export function PurchasePanel({ price, unit, product }: PurchasePanelProps) {
     </div>
   )
 }
+/**
+ * @component PurchasePanel
+ * @feature product-detail
+ * @purpose Quantity, total and channel purchase actions.
+ * @rules Preserve cart contract and channel logic; format the sale unit once without duplicate parentheses.
+ * @used-by ProductDetailPage and BoxDetailPage
+ */

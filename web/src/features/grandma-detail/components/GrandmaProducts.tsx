@@ -28,7 +28,7 @@ export function GrandmaProducts({ grandmaId }: GrandmaProductsProps) {
   return (
     <section aria-label="منتجات الجدة" className="flex flex-col gap-6">
       <div className="flex flex-wrap items-center gap-4">
-        <div role="group" aria-label="تصنيف المنتجات" className="flex flex-wrap gap-3">
+        <div role="group" aria-label="تصنيف المنتجات" className="flex w-full flex-nowrap gap-2 sm:w-auto sm:gap-3">
           {tabs.map((tab) => {
             const selected = tab.id === category?.id
             return (
@@ -41,7 +41,7 @@ export function GrandmaProducts({ grandmaId }: GrandmaProductsProps) {
                     setCategory(String(tab.id))
                   }}
                 className={cn(
-                  "h-14 min-w-34.25 cursor-pointer rounded-lg px-8 text-xl leading-none font-normal transition-colors outline-none focus-visible:ring-2 focus-visible:ring-brand-burgundy/50",
+                  "h-12 min-w-0 flex-1 cursor-pointer rounded-lg px-2 text-base leading-none font-normal transition-colors outline-none focus-visible:ring-2 focus-visible:ring-brand-burgundy/50 sm:h-14 sm:min-w-34.25 sm:flex-none sm:px-8 sm:text-xl",
                   selected
                     ? "bg-brand-burgundy text-white"
                     : "bg-brand-sand text-brand-ink hover:bg-[#e6d5bb]"
@@ -84,3 +84,10 @@ export function GrandmaProducts({ grandmaId }: GrandmaProductsProps) {
     </section>
   )
 }
+/**
+ * @component GrandmaProducts
+ * @feature grandma-detail
+ * @purpose Category tabs and product search for a grandma.
+ * @rules Mobile tabs stay in one row; filtering and API behavior remain unchanged.
+ * @used-by GrandmaDetailPage
+ */

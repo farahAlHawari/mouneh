@@ -1,3 +1,4 @@
+import { isAxiosError } from "axios"
 import { Link, Navigate, useLocation, useParams } from "react-router-dom"
 import { Container } from "@/components/shared/Container"
 import { Breadcrumb } from "@/components/shared/product-detail/Breadcrumb"
@@ -14,6 +15,7 @@ import { ROUTES } from "@/lib/routes"
 import { getCatalogImageName } from "@/shared/motion/catalog-image"
 import { BoxContents } from "./components/BoxContents"
 import { BoxFacts } from "./components/BoxFacts"
+import { Button } from "@/components/ui/button"
 import { useBoxContents } from "./mappers"
 
 export function BoxDetailPage() {
@@ -23,6 +25,16 @@ export function BoxDetailPage() {
   const related = useRelatedProducts(query.data)
   const contents = useBoxContents(query.data?.box?.items ?? undefined, "box")
   if (!query.data) {
+    if (query.isError && isAxiosError(query.error) && query.error.response?.status === 404) {
+      return (
+        <Container className="py-8">
+          <div role="alert" className="rounded-2xl border border-brand-sand bg-white/60 p-10 text-center text-brand-ink/70">
+            <p>هذا الصندوق غير موجود أو لم يعد متاحاً.</p>
+            <Button asChild className="mt-4"><Link to={ROUTES.boxes}>العودة إلى الصناديق</Link></Button>
+          </div>
+        </Container>
+      )
+    }
     return (
       <Container className={query.isPending ? "min-h-svh py-8" : "py-8"}>
         <StatusMessage onRetry={query.isError ? () => void query.refetch() : undefined}>

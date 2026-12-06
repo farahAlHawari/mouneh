@@ -1,3 +1,10 @@
+/**
+ * @component GrandmaProfileCard
+ * @feature grandmas
+ * @purpose Profile card for the grandma catalogue.
+ * @rules Use the Figma portrait crop and frame; preserve content and existing hover motion.
+ * @used-by GrandmasPage
+ */
 import { Link } from "react-router-dom"
 import { Rating } from "@/components/shared/Rating"
 import { Button } from "@/components/ui/button"
@@ -20,7 +27,7 @@ export function GrandmaProfileCard({ grandma }: GrandmaProfileCardProps) {
         src={grandma.image ?? ASSETS.grandmaPortrait}
         alt=""
         loading="lazy"
-        className="mx-auto size-24 rounded-full border-[3px] border-[#CDB690] object-cover"
+        className="mx-auto size-[138.67px] max-w-none shrink-0 rounded-full border-[4.78px] border-[#CBB48E] object-cover object-[50%_20%]"
       />
 
       <h3 className="mt-4 text-2xl leading-none font-bold text-brand-ink">
