@@ -40,26 +40,31 @@
 }
 .story-card:hover .story-photo { scale: 1.05; }
 
-/* صورة الجدة بتذوب بالأبيض من جهة النص (Figma) */
-@media (min-width: 768px) {
-  .story-fade::after {
-    content: "";
-    position: absolute;
-    inset-block: 0;
-    inline-size: 28%;
-    inset-inline-start: 0;
-    pointer-events: none;
-  }
-  .story-fade:dir(rtl)::after { background: linear-gradient(to left, #fff, transparent); }
-  .story-fade:dir(ltr)::after { background: linear-gradient(to right, #fff, transparent); }
+/* صورة الجدة (SVG من Figma فيها التدرّج جهة النص): بلا تكبير ولا parallax لحتى يضل التدرّج عحافة الكرت
+   والصورة بنسبتها الأصلية (object-cover، ما بتنمط). بس بتكبر شوي بالـ hover من جهة النص. */
+.story-portrait {
+  transform-origin: right center;
+  transition: scale 0.9s cubic-bezier(0.22, 1, 0.36, 1);
 }
+.story-portrait:dir(ltr) { transform-origin: left center; }
+.story-card:hover .story-portrait { scale: 1.03; }
 
 /* الكولاج (صورتين مايلين): parallax أخف بلا تكبير، وبيكبر شوي بالـ hover */
 .story-collage {
   transform: translate3d(0, calc(var(--py, 0px) * 0.45), 0);
   transition: scale 0.9s cubic-bezier(0.22, 1, 0.36, 1), rotate 0.9s cubic-bezier(0.22, 1, 0.36, 1);
 }
-.story-card:hover .story-collage { scale: 1.03; rotate: -1deg; }
+.collage-main {
+  rotate: -3.5deg;
+  transition: rotate 0.9s cubic-bezier(0.22, 1, 0.36, 1), scale 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.collage-main:dir(ltr) { rotate: 3.5deg; }
+.collage-polaroid {
+  transition: translate 0.9s cubic-bezier(0.22, 1, 0.36, 1), rotate 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.story-card:hover .collage-main { rotate: -1.5deg; scale: 1.02; }
+.story-card:hover .collage-main:dir(ltr) { rotate: 1.5deg; }
+.story-card:hover .collage-polaroid { translate: 0 -10px; rotate: -2deg; }
 
 /* خط برتقالي تحت العنوان بينرسم بعد ما يطلع العنوان */
 .story-mark {
@@ -123,7 +128,9 @@
   .story-card:hover,
   .story-media,
   .story-photo,
+  .story-portrait,
   .story-collage,
+  .collage-polaroid,
   .story-mark,
   .about-branch,
   .journey-icon,

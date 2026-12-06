@@ -9,7 +9,7 @@
  *         - الرحلة: الخطوات بالتتابع، الأسهم بتنرسم بينها، الأيقونات بتطفو، والأغصان بتتمايل.
  *         - prefers-reduced-motion: كلشي ظاهر بلا حركة؛ شاشة لمس: بلا ميلان.
  *         الحركة بـ about-motion.css و useStoryMotion (بلا مكتبة).
- * @assets /images/about/* — الكولاج والأغصان وأيقونات الرحلة مقصوصة من Figma (2026-12-06).
+ * @assets /images/about/* — صورة الجدة من Figma (نفس القص والتدرّج الرملي جهة النص) كـ webp؛ دايماً object-cover بنسبتها، فما بتنمط بأي مقاس؛ أيقونات الرحلة وصورتي الكولاج بدقة عالية من فرح (Figma)؛ الأغصان مقصوصة من Figma.
  * @linked-from الهيدر بس (آخر رابط، layouts/NavLinks ABOUT_LINK) — مش بالفوتر حسب Figma.
  * @used-by app/router (ROUTES.about)
  */
@@ -27,9 +27,9 @@ import "./about-motion.css"
 const IMG = "/images/about/"
 
 const journey = [
-  { title: "وصفة من التراث", description: ["أكلات ومونة أصلية", "متوارثة عبر الأجيال"], icon: "step-book.webp", width: 140, height: 126 },
-  { title: "تحضير بمحبة", description: ["بمكونات طبيعية", "وطرق تقليدية"], icon: "step-pot.webp", width: 117, height: 112 },
-  { title: "نكهة بتوصل لبيتك", description: ["معبأة بعناية", "لتستمتعوا بها طازجة"], icon: "step-box.webp", width: 149, height: 122 },
+  { title: "وصفة من التراث", description: ["أكلات ومونة أصلية", "متوارثة عبر الأجيال"], icon: "step-book.webp", width: 360, height: 321 },
+  { title: "تحضير بمحبة", description: ["بمكونات طبيعية", "وطرق تقليدية"], icon: "step-pot.webp", width: 360, height: 340 },
+  { title: "نكهة بتوصل لبيتك", description: ["معبأة بعناية", "لتستمتعوا بها طازجة"], icon: "step-box.webp", width: 360, height: 303 },
 ]
 
 const cardClass = "story-card relative grid overflow-hidden rounded-[24px] border border-[#DFCEB2] bg-white"
@@ -120,13 +120,13 @@ export function AboutPage() {
                 <Link to={ROUTES.grandmas}>تعرّفوا على جدّاتنا</Link>
               </Button>
             </div>
-            <div className="story-media story-fade min-h-56 md:col-start-2 md:row-start-1">
+            <div className="story-media aspect-[580/460] md:col-start-2 md:row-start-1 md:aspect-auto">
               <img
-                src={IMG + "grandma-portrait.jpg"}
-                alt="جدّة تبتسم في باحة البيت"
-                width={580}
-                height={458}
-                className="story-photo h-full w-full object-cover"
+                src={IMG + "grandma-portrait.webp"}
+                alt="جدّة شامية مبتسمة في باحة بيت دمشقي"
+                width={870}
+                height={689}
+                className="story-portrait size-full object-cover object-right"
               />
             </div>
           </section>
@@ -154,14 +154,24 @@ export function AboutPage() {
                 <Link to="/products">تعرّفوا على منتجاتنا</Link>
               </Button>
             </div>
-            <div className="story-media flex items-center justify-center md:col-start-1 md:row-start-1">
-              <img
-                src={IMG + "kitchen-collage.webp"}
-                alt="مرطبانات مكدوس ومخلل وزيتون وورق عنب أمام بيت شامي قديم، وصورة لباحة البيت"
-                width={656}
-                height={477}
-                className="story-collage h-auto w-full"
-              />
+            <div className="story-media flex items-center justify-center px-4 py-6 md:col-start-1 md:row-start-1 md:px-6">
+              {/* كولاج Figma: صورة المونة بإطار رملي مايلة، وفوقها صورة باحة البيت (بولارويد) من الزاوية التحتانية */}
+              <div className="story-collage relative aspect-[656/477] w-full">
+                <img
+                  src={IMG + "kitchen-photo.webp"}
+                  alt="مرطبانات مخلل ومكدوس ومربى وزيتون وصحن ورق عنب أمام بيت شامي قديم"
+                  width={1200}
+                  height={738}
+                  className="collage-main absolute start-[2%] top-[3%] w-[90%] rounded-[3px] border-[10px] border-brand-sand object-cover shadow-[0_16px_30px_-12px_rgb(43_26_20/0.35)]"
+                />
+                <img
+                  src={IMG + "kitchen-polaroid.webp"}
+                  alt="باحة بيت دمشقي قديم بالحجر والنباتات والكراسي"
+                  width={760}
+                  height={535}
+                  className="collage-polaroid absolute end-0 bottom-0 w-[46%] drop-shadow-[0_10px_16px_rgb(43_26_20/0.3)]"
+                />
+              </div>
             </div>
           </section>
         </Reveal>
