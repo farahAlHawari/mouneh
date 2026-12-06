@@ -8,6 +8,8 @@
  *          (not chosen again, no extra note: the Figma fields stay as drawn), and the address field starts with that zone,
  *          fixed (PrefixedField); its rest starts with the street and access details of that address and can be changed. Picking another address in step 1
  *          starts the recipient address again.
+ *        - Card preview motion (Farah 2026-12-06, gift-card.css): it hangs from its pin and swings when the gift is switched
+ *          on; a pen writes at the end of the message while it is being typed.
  *        - Wrapping options are the three Figma ones, sent as text (س12). Hiding the sender drops sender_name.
  *        - Wrapping and sender visibility survive a refresh; a gift being
  *          typed reopens switched on, and switching it off forgets it.
@@ -15,7 +17,9 @@
  * @used-by CheckoutFlow
  * @spec concept §7 · swagger GiftDetailInput · Figma «إرسال كهدية»
  */
-import { useState, type ReactNode } from "react"
+import "./gift-card.css"
+import { useEffect, useState, type ReactNode } from "react"
+import { PenLine } from "lucide-react"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { clearDraft, draftKey, readDraft } from "@/shared/lib/form-draft"
 import { useCheckoutFormDraft, useCheckoutFormName } from "../lib/checkout-draft"
@@ -192,15 +196,32 @@ function Column({ children }: { children: ReactNode }) {
   return <div className="flex min-w-0 flex-col gap-4">{children}</div>
 }
 
-/** Figma tilted card preview with a pin hole. */
+/** True for a moment after `value` changes (not on mount): the customer is typing. */
+function useTyping(value: string, pauseMs = 700) {
+  const [state, setState] = useState({ value, typing: false })
+  if (state.value !== value) setState({ value, typing: true })
+  useEffect(() => {
+    if (!state.typing) return
+    const stop = window.setTimeout(() => setState((current) => ({ ...current, typing: false })), pauseMs)
+    return () => window.clearTimeout(stop)
+  }, [state, pauseMs])
+  return state.typing
+}
+
+/** Figma tilted card preview with a pin hole. It hangs and swings on its pin when the gift is switched on, and a pen
+ *  writes at the end of the message while it is typed (gift-card.css). */
 function GiftCard({ message, sender }: { message: string; sender: string }) {
+  const typing = useTyping(message)
   return (
     <div
       aria-hidden="true"
-      className="relative mx-1 mt-8 min-h-[186px] -rotate-[1.5deg] rounded-[14px] border border-(--b-stroke) bg-brand-cream px-6 pt-8 pb-6 shadow-[0_8px_18px_rgb(43_26_20/0.14)]"
+      className="gift-hang relative mx-1 mt-8 min-h-[186px] -rotate-[1.5deg] rounded-[14px] border border-(--b-stroke) bg-brand-cream px-6 pt-8 pb-6 shadow-[0_8px_18px_rgb(43_26_20/0.14)]"
     >
       <span className="absolute inset-x-0 -top-2.5 mx-auto size-5 rounded-full border-2 border-(--b-stroke) bg-(--b-field)" />
-      <p className="text-lg leading-relaxed font-light wrap-anywhere whitespace-pre-line">{message}</p>
+      <p className="text-lg leading-relaxed font-light wrap-anywhere whitespace-pre-line">
+        {message}
+        {typing && <PenLine className="gift-pen size-4 text-brand-burgundy" strokeWidth={1.8} />}
+      </p>
       {sender && <p className="mt-3 text-base font-light text-(--b-text-soft)">— {sender}</p>}
     </div>
   )
