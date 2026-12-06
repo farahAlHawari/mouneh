@@ -1,17 +1,100 @@
-/* The doors move between about 0.6s and 1.3s in the source clip.
-   The copy stays readable while its opacity settles during the opening. */
-.hero-intro > :is(h1, p, div) {
-  --hero-intro-delay: 480ms;
-  animation: hero-copy-in var(--m-panel) var(--m-ease-out) var(--hero-intro-delay) backwards;
+/* هيرو الرئيسية: خلفية خمرية + قوس كريمي + حركة الدخول والحركة العكسية مع السكرول.
+   القيم --p-* و --o-* بيحدّثها useHeroMotion في HeroSection.tsx. */
+
+/* نقش الهوية (الزهرة) كريمي خفيف فوق الخمري — نفس الحجم والشفافية في الهيدر والهيرو،
+   ومثبت على الشاشة (fixed) لحتى يكمل النقش بين الهيدر والهيرو بلا فاصل. */
+.wine-pattern { isolation: isolate; }
+.wine-pattern::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: url("/images/hero/pattern-cream.png") repeat fixed;
+  background-size: 1204px auto;
+  opacity: 0.04;
+  pointer-events: none;
 }
 
-.hero-intro > p { --hero-intro-delay: 520ms; }
-.hero-intro > div { --hero-intro-delay: 560ms; }
+/* التثبيت: track أطول من الهيرو بمسافة الحركة العكسية؛ الهيرو sticky تحت الهيدر.
+   ارتفاعات الهيدر من Navbar.tsx: h-18 (72px)، max-sm:h-22 (88px)، xl:h-[107px]. */
+.hero-track { --nav-h: 72px; --hero-pin: 75vh; position: relative; height: calc(100svh - var(--nav-h) + var(--hero-pin)); }
+.hero-pin { position: sticky; top: var(--nav-h); height: calc(100svh - var(--nav-h)); min-height: 600px; }
+@media (min-width: 1280px) { .hero-track { --nav-h: 107px; } }
+@media (max-width: 767px) {
+  .hero-track { height: auto; }
+  .hero-pin { position: relative; top: auto; height: auto; min-height: 0; }
+}
 
-@keyframes hero-copy-in {
-  from { opacity: 0.88; transform: translateY(3px); }
+.hero-copy {
+  opacity: var(--o-text, 1);
+  transform: translateY(calc(var(--p-text, 0) * -48px));
+}
+
+/* إطار النملية (بلا قوس): مساحة شفافة على الخمري بأبعاد رسمة النملية */
+.hero-arch {
+  --w: min(46vw, 92vh, 720px);
+  position: relative;
+  width: var(--w);
+  aspect-ratio: 2100 / 1750;
+  cursor: pointer;
+  opacity: var(--o-arch, 1);
+  transform: scale(calc(1 - var(--p-arch, 0) * 0.06));
+  -webkit-tap-highlight-color: transparent;
+}
+.hero-wrap { position: absolute; inset: 0; pointer-events: none; }
+
+/* النملية: جسم SVG (مرطبانات + هدية) وبابين مسطّحين بيفتحوا بـrotateY من الطرف الخارجي.
+   مواقع البوابين بنسب viewBox الجسم 2100×1750 (الواجهة x 458–1645، y 122–1612). */
+.hero-cab {
+  position: absolute;
+  inset: 0;
+  perspective: calc(var(--w) * 1.7);
+}
+.hero-cab-body, .hero-cab-body svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: visible; }
+.cab-door { position: absolute; top: 6.97%; height: 85.14%; width: 28.27%; transform-style: preserve-3d; will-change: transform; }
+.cab-door svg { width: 100%; height: 100%; display: block; }
+.cab-door-l { left: 21.81%; transform-origin: 0 50%; }
+.cab-door-r { left: 50.05%; transform-origin: 100% 50%; }
+.hero-play .glid { animation: hero-lid-pop 5s ease-in-out 3.4s infinite; }
+
+.hero-glow {
+  position: absolute;
+  left: 25%;
+  top: -8%;
+  width: 50%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(232 163 92 / 0.22), rgb(232 163 92 / 0));
+}
+.hero-spark { position: absolute; width: 3.4%; aspect-ratio: 1; color: var(--color-brand-orange); }
+.hero-spark svg { width: 100%; height: 100%; display: block; }
+.hero-s1 { left: 4%; top: 2%; }
+.hero-s2 { left: 93%; top: 6%; width: 2.6%; }
+.hero-s3 { left: 96%; top: 48%; width: 2.2%; }
+
+/* حركة الدخول (البوابين والمرطبانات بيحرّكهن useHeroMotion) */
+.hero-play .hero-glow { animation: hero-glow-in 1s ease-out 1.6s both, hero-glow-pulse 4.4s ease-in-out 2.6s infinite; }
+.hero-play .hero-spark { animation: hero-twinkle 2.8s ease-in-out infinite both; }
+.hero-play .hero-s1 { animation-delay: 2s; }
+.hero-play .hero-s2 { animation-delay: 2.6s; }
+.hero-play .hero-s3 { animation-delay: 3.2s; }
+.hero-play .hero-copy > * { animation: hero-fade-up 0.9s var(--m-ease-out) both; }
+.hero-play .hero-copy > h1 { animation-delay: 0.25s; }
+.hero-play .hero-copy > p { animation-delay: 0.5s; }
+.hero-play .hero-copy > div { animation-delay: 0.65s; }
+
+@keyframes hero-lid-pop { 0%, 86%, 100% { transform: none; } 90% { transform: translateY(-14px) rotate(-3deg); } 94% { transform: translateY(0); } }
+@keyframes hero-glow-in { from { opacity: 0; transform: scale(0.8); } to { opacity: 1; transform: none; } }
+@keyframes hero-glow-pulse { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(0.75); } }
+@keyframes hero-twinkle { 0%, 100% { opacity: 0; transform: scale(0.4) rotate(0); } 35% { opacity: 1; transform: scale(1) rotate(25deg); } 60% { opacity: 0; transform: scale(0.6) rotate(45deg); } }
+@keyframes hero-fade-up { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+
+@media (max-width: 767px) {
+  .hero-arch { --w: 80vw; margin-bottom: 11vh; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hero-intro > :is(h1, p, div) { animation: none; }
+  .hero-play * { animation: none !important; }
+  .hero-spark { opacity: 0; }
+  .hero-copy, .hero-arch { transform: none !important; }
 }
