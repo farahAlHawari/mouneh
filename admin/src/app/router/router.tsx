@@ -8,11 +8,12 @@
  *        - Section routes are registered per owner: routes/part-b-routes.tsx (Part B) and
  *          routes/part-a-routes.tsx (Part A, Contract 8). Do not add sections here.
  *        - Unknown /admin paths render UnderConstructionPage inside the layout.
+ *        - The login page and the home page are lazy (lazyPage), like the Part B pages.
  * @uses AppRoot, RequireAuth, HomeGate, DashboardLayout, LoginPage, DashboardHomePage,
  *       partBRoutes, partARoutes
  * @used-by App
  */
-import { createBrowserRouter, Navigate } from "react-router-dom"
+import { createBrowserRouter, Navigate, Outlet } from "react-router-dom"
 
 import { AppRoot } from "@/app/layouts/AppRoot"
 import { DashboardLayout } from "@/app/layouts/DashboardLayout"
@@ -23,15 +24,14 @@ import type { RouteHandle } from "@/app/router/route-handle"
 import { ROUTES } from "@/app/router/paths"
 import { partARoutes } from "@/app/router/routes/part-a-routes"
 import { partBRoutes } from "@/app/router/routes/part-b-routes"
-import { LoginPage } from "@/features/auth/pages/LoginPage"
+import { lazyPage } from "@/app/router/route-helpers"
 import { dashboardHomeLabels } from "@/features/dashboard-home/labels"
-import { DashboardHomePage } from "@/features/dashboard-home/pages/DashboardHomePage"
 
 export const router = createBrowserRouter([
   {
     element: <AppRoot />,
     children: [
-      { path: ROUTES.login, element: <LoginPage /> },
+      { path: ROUTES.login, ...lazyPage(() => import("@/features/auth/pages/LoginPage").then((m) => m.LoginPage)) },
       {
         path: ROUTES.root,
         element: <RequireAuth />,
@@ -40,13 +40,18 @@ export const router = createBrowserRouter([
             element: <DashboardLayout />,
             children: [
               {
-                index: true,
                 element: (
                   <HomeGate>
-                    <DashboardHomePage />
+                    <Outlet />
                   </HomeGate>
                 ),
-                handle: { title: dashboardHomeLabels.title } satisfies RouteHandle,
+                children: [
+                  {
+                    index: true,
+                    ...lazyPage(() => import("@/features/dashboard-home/pages/DashboardHomePage").then((m) => m.DashboardHomePage)),
+                    handle: { title: dashboardHomeLabels.title } satisfies RouteHandle,
+                  },
+                ],
               },
               ...partBRoutes,
               ...partARoutes,

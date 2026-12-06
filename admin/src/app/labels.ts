@@ -27,6 +27,7 @@ export const appLabels = {
     title: "وضع المعاينة (للتطوير فقط)",
     description: "جلسة تجريبية محلية بلا Backend — لا يوجد رمز دخول، فطلبات الخادم ستُرفض. لا يظهر هذا الوضع في نسخة الإنتاج.",
   },
+  routeLoading: "جارٍ تحميل الصفحة…",
   routeTitles: {
     orderDetails: "تفاصيل الطلب",
     customerDetails: "ملف العميل",
