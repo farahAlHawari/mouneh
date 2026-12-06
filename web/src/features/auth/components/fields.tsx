@@ -7,7 +7,7 @@
  *        - PasswordInput: eye toggle at the end side (left in RTL). PhoneInput: digits typed LTR, no visible dial code
  *          (lib/phone adds +963 and limits what can be typed).
  *        - The eye icon fades in when it switches (m-fade).
- *        - TermsCheckbox: must be checked to register (swagger accept_terms); 24px tap area around the 18px box. Its tap area is 24px around the 18px box.
+ *        - TermsCheckbox: must be checked to register (swagger accept_terms). Its tap area is 24px around the 18px box.
  * @uses b-tokens.css, lucide
  * @used-by LoginPage, RegisterPage, ForgotPasswordPage
  * @spec Figma Auth (Frame 1984079899/900) · docs/figma-auth-report.md
