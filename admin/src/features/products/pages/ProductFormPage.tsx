@@ -1,3 +1,11 @@
+/**
+ * @page ProductFormPage
+ * @feature products
+ * @purpose Add / edit a product page (routes /admin/products/new and /admin/products/:id/edit) around ProductForm.
+ * @rules The page title is h2: the only h1 is the SiteHeader title (a11y pass 2026-12-06).
+ * @uses ProductForm, product hooks
+ * @used-by part-a-routes.tsx
+ */
 import { ArrowRightIcon } from "lucide-react"
 import { useEffect, useRef } from "react"
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom"
@@ -35,7 +43,7 @@ function ProductEditor({ product }: { product: Product | null }) {
   return (
     <>
       <header className="space-y-1">
-        <h1 className="text-xl font-semibold md:text-2xl">{product ? L.edit : L.new}</h1>
+        <h2 className="text-xl font-semibold md:text-2xl">{product ? L.edit : L.new}</h2>
         <p className="text-sm text-muted-foreground">{product ? product.name : L.images.newHint}</p>
       </header>
       <ProductForm

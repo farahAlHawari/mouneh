@@ -7,6 +7,7 @@
  * @props eyebrow?, title, media? (avatar / icon before the title), badges?, aside?, children? (extra rows).
  * @rules Presentational only; values come already formatted from the page.
  * @used-by OrderDetailsPage, CustomerProfilePage, ProductDetailsPage
+ * @a11y The title is h2: the only h1 on a dashboard page is the SiteHeader title (2026-12-06).
  */
 import type { ReactNode } from "react"
 
@@ -40,7 +41,7 @@ export function PageHero({
         {media}
         <div className="flex min-w-0 flex-1 basis-60 flex-col gap-2">
           {eyebrow && <p className="text-sm font-light text-muted-foreground">{eyebrow}</p>}
-          <h1 className="text-2xl leading-tight font-bold break-words text-primary sm:text-[28px]">{title}</h1>
+          <h2 className="text-2xl leading-tight font-bold break-words text-primary sm:text-[28px]">{title}</h2>
           {badges && <div className="flex flex-wrap items-center gap-2 text-sm">{badges}</div>}
         </div>
         {aside && <div className="flex flex-col items-start gap-1 sm:items-end">{aside}</div>}

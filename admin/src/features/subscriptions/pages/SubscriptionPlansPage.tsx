@@ -1,3 +1,11 @@
+/**
+ * @page SubscriptionPlansPage
+ * @feature subscriptions
+ * @purpose Subscription plans list with add / edit / details / delete.
+ * @rules Plan name buttons are at least 24px tall (a11y pass 2026-12-06).
+ * @uses DataTable, PlanFormDialog, PlanPhoto
+ * @used-by SubscriptionsLayout (part-a-routes.tsx)
+ */
 import { EyeIcon, PackageIcon, PencilIcon, PlusIcon, Trash2Icon } from "lucide-react"
 import { useMemo, useState } from "react"
 
@@ -110,7 +118,7 @@ export function SubscriptionPlansPage() {
       cell: ({ row: { original: plan } }) => (
         <div className="flex min-w-48 items-center gap-3">
           <PlanPhoto url={plan.image_url} alt="" className="size-10" />
-          <button type="button" className="max-w-56 whitespace-normal text-start font-semibold wrap-break-word text-primary underline-offset-4 hover:underline"
+          <button type="button" className="inline-flex min-h-6 min-w-6 max-w-56 items-center whitespace-normal text-start font-semibold wrap-break-word text-primary underline-offset-4 hover:underline"
             onClick={() => setDialog({ kind: "details", plan })}>{plan.name}</button>
         </div>
       ),

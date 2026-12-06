@@ -1,3 +1,12 @@
+/**
+ * @page ProductsPage
+ * @feature products
+ * @purpose Products list with search, filters, paging and status / edit actions.
+ * @rules The page title is h2 (the only h1 is the SiteHeader title); product name links are at least 24px tall
+ *        (a11y pass 2026-12-06).
+ * @uses DataTable, ProductDisplay, ProductStatusDialog
+ * @used-by part-a-routes.tsx
+ */
 import { EyeIcon, PackageIcon, PencilIcon, PlusIcon, SearchXIcon } from "lucide-react"
 import { useMemo, useState } from "react"
 import { Link, useLocation, useNavigate } from "react-router-dom"
@@ -39,7 +48,7 @@ export function ProductsPage() {
           <ProductPhoto src={product.images[0]?.image_url} alt="" className="size-10" />
           <Link
             to={{ pathname: productDetailsPath(product.id), search }}
-            className="max-w-56 whitespace-normal font-semibold wrap-break-word text-primary underline-offset-4 hover:underline"
+            className="inline-flex min-h-6 min-w-6 max-w-56 items-center whitespace-normal font-semibold wrap-break-word text-primary underline-offset-4 hover:underline"
           >
             {product.name}
           </Link>
@@ -141,7 +150,7 @@ export function ProductsPage() {
     <div className="flex min-w-0 flex-1 flex-col gap-5 p-4 md:p-6">
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div className="space-y-1">
-          <h1 className="text-xl font-semibold md:text-2xl">{L.title}</h1>
+          <h2 className="text-xl font-semibold md:text-2xl">{L.title}</h2>
           <p className="text-sm text-muted-foreground">{L.description}</p>
         </div>
         {canCreate && (
