@@ -9,6 +9,7 @@
  * @data shared/address hooks
  * @used-by router (/account/addresses)
  * @spec concept §3.9-ب · Figma «الحساب الشخصي(عناويني)»
+ * @a11y The edit / delete buttons are at least 24px tall (target size, a11y pass 2026-12-06).
  */
 import "@/shared/styles/motion.css"
 import { AccountSection } from "@/shared/ui/AccountSection"
@@ -156,7 +157,7 @@ type AddressCardProps = {
 }
 
 const link =
-  "flex items-center gap-2 rounded-sm text-base leading-none font-normal text-brand-burgundy outline-none hover:underline focus-visible:ring-2 focus-visible:ring-brand-orange disabled:opacity-50"
+  "flex min-h-6 items-center gap-2 rounded-sm text-base leading-none font-normal text-brand-burgundy outline-none hover:underline focus-visible:ring-2 focus-visible:ring-brand-orange disabled:opacity-50"
 
 function AddressCard({ address, name, busy, flash, onDefault, onEdit, onRemove }: AddressCardProps) {
   return (

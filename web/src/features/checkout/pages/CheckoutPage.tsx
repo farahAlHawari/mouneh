@@ -34,7 +34,10 @@ export function CheckoutPage() {
 
 function CustomerCheckout() {
   const cart = useCart()
-  useLayoutEffect(() => window.scrollTo({ top: 0, behavior: "instant" }), [])
+  // A block body: in current Chrome scrollTo returns a Promise, and an effect must return nothing or a cleanup.
+  useLayoutEffect(() => {
+    window.scrollTo({ top: 0, behavior: "instant" })
+  }, [])
   const [placed, setPlaced] = useState<Placed | null>(null)
   const items = placed?.items ?? cart.items
   const orderType = placed?.orderType ?? cart.orderType

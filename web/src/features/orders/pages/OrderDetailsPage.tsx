@@ -10,6 +10,7 @@
  *        Parts: components/OrderProducts (products + totals), components/ResumePayment (split for size, coach review 2026-12-05).
  * @used-by router (/account/orders/:orderId)
  * @spec concept §3.9-ج · Figma «تفاصيل طلبي» (عادي، مجدول، شحن، مناسبة، هدية، ملغى)
+ * @a11y The back link is at least 24px tall (target size, a11y pass 2026-12-06).
  */
 import { useState } from "react"
 import { ArrowRight, ShoppingBag, Star, X } from "lucide-react"
@@ -45,7 +46,7 @@ export function OrderDetailsPage() {
         </h1>
         <Link
           to="/account/orders"
-          className="flex items-center gap-2 rounded-sm text-sm font-light text-brand-burgundy outline-none hover:underline focus-visible:ring-2 focus-visible:ring-brand-orange"
+          className="flex min-h-6 items-center gap-2 rounded-sm text-sm font-light text-brand-burgundy outline-none hover:underline focus-visible:ring-2 focus-visible:ring-brand-orange"
         >
           <ArrowRight className="size-4" aria-hidden="true" />
           {L.back}

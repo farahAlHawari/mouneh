@@ -7,6 +7,7 @@
  * @data GET /subscriptions/{id}; the dialog posts the cancellation request
  * @used-by router (/account/subscriptions/:subscriptionId)
  * @spec concept §3.9-د, §6 · swagger Subscription · Figma «الحساب الشخصي(تفاصيل اشتراكاتي)»
+ * @a11y The back link is at least 24px tall (target size, a11y pass 2026-12-06).
  */
 import { useState, type ReactNode } from "react"
 import { ArrowRight, Calendar, CircleCheck, CircleX, Info, Package, type LucideIcon } from "lucide-react"
@@ -38,7 +39,7 @@ export function SubscriptionDetailsPage() {
         </h1>
         <Link
           to="/account/subscriptions"
-          className="flex items-center gap-2 rounded-sm text-sm font-light text-brand-burgundy outline-none hover:underline focus-visible:ring-2 focus-visible:ring-brand-orange"
+          className="flex min-h-6 items-center gap-2 rounded-sm text-sm font-light text-brand-burgundy outline-none hover:underline focus-visible:ring-2 focus-visible:ring-brand-orange"
         >
           <ArrowRight className="size-4" aria-hidden="true" />
           {L.back}
