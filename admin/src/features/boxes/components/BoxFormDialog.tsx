@@ -19,17 +19,19 @@
  *        - Changing the grandma clears product contents (and an existing voice link, which must
  *          belong to the same grandma).
  *        - Product fields are built here until Part A's shared fields component exists (C8).
- * @uses FormDialog, form fields, useBoxLookups, useGrandmaContent, useVoiceMessages, boxesApi
+ *        - react-hook-form + zodResolver (coach review 2026-12-05): values, schema and API conversion in
+ *          lib/box-form.ts; the contents rows in BoxContentsSection. Errors show after the first submit, then live.
+ * @uses FormDialog, form fields, BoxContentsSection, box-form, useBoxLookups, useGrandmaContent, useZodForm
  * @used-by BoxesPage
  */
-import { PlusIcon, Trash2Icon } from "lucide-react"
-import { useState, type ReactNode } from "react"
+import { type ReactNode } from "react"
 
 import { PERMISSIONS } from "@/app/config/permissions-config"
-import { Button } from "@/components/ui/button"
+import { BoxContentsSection } from "@/features/boxes/components/BoxContentsSection"
 import { useBox, useBoxLookups, useGrandmaContent, useSaveBox } from "@/features/boxes/hooks/useBoxes"
 import { boxesLabels, fulfillmentLabels, productStatusLabels } from "@/features/boxes/labels"
-import type { Box, BoxContentItem, FulfillmentType, ProductInput, ProductStatus } from "@/features/boxes/types/box.types"
+import { boxFormSchema, EMPTY_BOX, toBoxFormValues, toBoxInput, type BoxFormValues } from "@/features/boxes/lib/box-form"
+import type { FulfillmentType, ProductStatus } from "@/features/boxes/types/box.types"
 import { ErrorState } from "@/shared/components/error-state/ErrorState"
 import { FormDialog } from "@/shared/components/form-dialog/FormDialog"
 import { NumberField } from "@/shared/components/form-fields/NumberField"
@@ -39,94 +41,10 @@ import { TextareaField } from "@/shared/components/form-fields/TextareaField"
 import { TextField } from "@/shared/components/form-fields/TextField"
 import { LoadingState } from "@/shared/components/loading-state/LoadingState"
 import { usePermission } from "@/shared/hooks/usePermission"
+import { useZodForm } from "@/shared/lib/forms/use-zod-form"
 
 const F = boxesLabels.form
-const E = F.errors
 const NONE = "__none__"
-
-type Values = Omit<Box, "id" | "images" | "price" | "lead_time_days" | "stock" | "items"> & {
-  price: string
-  lead_time_days: string
-  stock: string
-  items: (Omit<BoxContentItem, "quantity"> & { quantity: string })[]
-}
-
-const EMPTY: Values = {
-  grandma_id: "",
-  category_id: "",
-  season_id: null,
-  name: "",
-  description: "",
-  price: "",
-  sale_unit: "",
-  storage_method: "",
-  status: "draft",
-  fulfillment_type: "ready",
-  lead_time_days: "",
-  stock: "",
-  allow_scheduling: false,
-  channels: { regular: true, shipping: false, event: false },
-  voice_message_id: null,
-  items: [],
-}
-
-function toValues(box: Box): Values {
-  return {
-    ...box,
-    price: String(box.price),
-    lead_time_days: box.lead_time_days === null ? "" : String(box.lead_time_days),
-    stock: box.stock === null ? "" : String(box.stock),
-    items: box.items.map((item) => ({ ...item, quantity: String(item.quantity) })),
-  }
-}
-
-const isMoney = (value: string) => value !== "" && Number(value) >= 0 && Math.abs(Math.round(Number(value) * 100) - Number(value) * 100) < 1e-6
-
-function validate(v: Values): Record<string, string> {
-  const errors: Record<string, string> = {}
-  if (!v.grandma_id) errors.grandma = E.grandma
-  if (!v.category_id) errors.category = E.category
-  if (!v.name.trim() || v.name.trim().length > 200) errors.name = E.name
-  if (!isMoney(v.price)) errors.price = E.price
-  if (!v.sale_unit.trim() || v.sale_unit.trim().length > 50) errors.saleUnit = E.saleUnit
-  if (v.fulfillment_type === "made_to_order") {
-    const days = Number(v.lead_time_days)
-    if (!Number.isInteger(days) || days < 1) errors.leadTime = E.leadTime
-  } else if (v.stock === "" || Number(v.stock) < 0) {
-    errors.stock = E.stock
-  }
-  if (v.items.length === 0) errors.items = E.items
-  else if (v.items.some((item) => (!item.product_id && !item.item_name.trim()) || !(Number(item.quantity) > 0))) errors.items = E.item
-  return errors
-}
-
-function toInput(v: Values): ProductInput {
-  const madeToOrder = v.fulfillment_type === "made_to_order"
-  return {
-    grandma_id: v.grandma_id,
-    category_id: v.category_id,
-    season_id: v.season_id,
-    name: v.name.trim(),
-    description: v.description.trim() || null,
-    price: Number(v.price),
-    sale_unit: v.sale_unit.trim(),
-    storage_method: v.storage_method.trim() || null,
-    status: v.status,
-    fulfillment_type: v.fulfillment_type,
-    lead_time_days: madeToOrder ? Number(v.lead_time_days) : v.lead_time_days ? Number(v.lead_time_days) : null,
-    stock: madeToOrder ? null : Number(v.stock),
-    allow_scheduling: madeToOrder ? true : v.allow_scheduling,
-    channels: v.channels,
-    box: {
-      voice_message_id: v.voice_message_id,
-      items: v.items.map((item) =>
-        item.product_id
-          ? { product_id: item.product_id, quantity: Number(item.quantity) }
-          : { item_name: item.item_name.trim(), quantity: Number(item.quantity) }
-      ),
-    },
-  }
-}
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -149,12 +67,12 @@ export function BoxFormDialog({ boxId, onClose }: { boxId: string | null; onClos
       </FormDialog>
     )
   }
-  return <BoxForm boxId={boxId} initial={box.data ? toValues(box.data) : EMPTY} onClose={onClose} />
+  return <BoxForm boxId={boxId} initial={box.data ? toBoxFormValues(box.data) : EMPTY_BOX} onClose={onClose} />
 }
 
-function BoxForm({ boxId, initial, onClose }: { boxId: string | null; initial: Values; onClose: () => void }) {
-  const [v, setV] = useState<Values>(initial)
-  const [errors, setErrors] = useState<Record<string, string>>({})
+function BoxForm({ boxId, initial, onClose }: { boxId: string | null; initial: BoxFormValues; onClose: () => void }) {
+  const { form, values: v, set, valid } = useZodForm(boxFormSchema, initial)
+  const errors = form.formState.errors
   const lookups = useBoxLookups()
   const save = useSaveBox(boxId)
   const { can } = usePermission()
@@ -164,7 +82,6 @@ function BoxForm({ boxId, initial, onClose }: { boxId: string | null; initial: V
   const lockPublish = boxId !== null && !canPublish
   const products = useGrandmaContent(v.grandma_id || null)
 
-  const set = <K extends keyof Values>(key: K, value: Values[K]) => setV((current) => ({ ...current, [key]: value }))
   const madeToOrder = v.fulfillment_type === "made_to_order"
   const productOptions = products.data ?? []
   const shippableById = new Map(productOptions.map((p) => [p.id, p.shippable]))
@@ -176,13 +93,6 @@ function BoxForm({ boxId, initial, onClose }: { boxId: string | null; initial: V
 
   const options = (list: { id: string; name: string }[] | undefined) => (list ?? []).map((o) => ({ value: o.id, label: o.name }))
 
-  function updateItem(index: number, change: Partial<Values["items"][number]>) {
-    set(
-      "items",
-      v.items.map((item, i) => (i === index ? { ...item, ...change } : item))
-    )
-  }
-
   return (
     <FormDialog
       wide
@@ -190,10 +100,9 @@ function BoxForm({ boxId, initial, onClose }: { boxId: string | null; initial: V
       description={F.description}
       onClose={onClose}
       onSubmit={async () => {
-        const next = validate(v)
-        setErrors(next)
-        if (Object.keys(next).length > 0) return false
-        await save.run(toInput({ ...v, channels: { ...v.channels, shipping: v.channels.shipping && (lockPublish || !shippingBlocked) } }))
+        if (!(await valid())) return false
+        const v = form.getValues()
+        await save.run(toBoxInput({ ...v, channels: { ...v.channels, shipping: v.channels.shipping && (lockPublish || !shippingBlocked) } }))
       }}
     >
       <Section title={F.sections.basics}>
@@ -204,15 +113,12 @@ function BoxForm({ boxId, initial, onClose }: { boxId: string | null; initial: V
             required
             options={options(lookups.grandmas.data)}
             value={v.grandma_id || undefined}
-            error={errors.grandma ?? lookups.grandmas.error?.message}
-            onValueChange={(value) =>
-              setV((current) => ({
-                ...current,
-                grandma_id: value,
-                voice_message_id: null,
-                items: current.items.filter((item) => !item.product_id),
-              }))
-            }
+            error={errors.grandma_id?.message ?? lookups.grandmas.error?.message}
+            onValueChange={(value) => {
+              set("grandma_id", value)
+              set("voice_message_id", null)
+              set("items", form.getValues("items").filter((item) => !item.product_id))
+            }}
           />
           <SelectField
             label={F.category}
@@ -220,7 +126,7 @@ function BoxForm({ boxId, initial, onClose }: { boxId: string | null; initial: V
             required
             options={options(lookups.categories.data)}
             value={v.category_id || undefined}
-            error={errors.category ?? lookups.categories.error?.message}
+            error={errors.category_id?.message ?? lookups.categories.error?.message}
             onValueChange={(value) => set("category_id", value)}
           />
           <SelectField
@@ -230,15 +136,15 @@ function BoxForm({ boxId, initial, onClose }: { boxId: string | null; initial: V
             value={v.season_id ?? NONE}
             onValueChange={(value) => set("season_id", value === NONE ? null : value)}
           />
-          <TextField label={F.name} apiField="name" required maxLength={200} value={v.name} error={errors.name} onChange={(e) => set("name", e.target.value)} />
+          <TextField label={F.name} apiField="name" required maxLength={200} value={v.name} error={errors.name?.message} onChange={(e) => set("name", e.target.value)} />
         </div>
         <TextareaField label={F.descriptionField} apiField="description" value={v.description} onChange={(e) => set("description", e.target.value)} />
       </Section>
 
       <Section title={F.sections.sale}>
         <div className="grid gap-3 sm:grid-cols-3">
-          <NumberField label={F.price} apiField="price" disabled={!canPrice} required min={0} step={0.01} value={v.price} error={errors.price} onChange={(e) => set("price", e.target.value)} />
-          <TextField label={F.saleUnit} apiField="sale_unit" required maxLength={50} value={v.sale_unit} error={errors.saleUnit} onChange={(e) => set("sale_unit", e.target.value)} />
+          <NumberField label={F.price} apiField="price" disabled={!canPrice} required min={0} step={0.01} value={v.price} error={errors.price?.message} onChange={(e) => set("price", e.target.value)} />
+          <TextField label={F.saleUnit} apiField="sale_unit" required maxLength={50} value={v.sale_unit} error={errors.sale_unit?.message} onChange={(e) => set("sale_unit", e.target.value)} />
           <SelectField
             label={F.status}
             apiField="status"
@@ -265,17 +171,17 @@ function BoxForm({ boxId, initial, onClose }: { boxId: string | null; initial: V
             min={1}
             step={1}
             value={v.lead_time_days}
-            error={errors.leadTime}
+            error={errors.lead_time_days?.message}
             onChange={(e) => set("lead_time_days", e.target.value)}
           />
           {!madeToOrder && (
-            <NumberField label={F.stock} apiField="stock" disabled={!canPrice} required min={0} value={v.stock} error={errors.stock} onChange={(e) => set("stock", e.target.value)} />
+            <NumberField label={F.stock} apiField="stock" disabled={!canPrice} required min={0} value={v.stock} error={errors.stock?.message} onChange={(e) => set("stock", e.target.value)} />
           )}
         </div>
         <TextField label={F.storage} apiField="storage_method" maxLength={500} value={v.storage_method} onChange={(e) => set("storage_method", e.target.value)} />
         <SwitchField
           label={F.allowScheduling}
-            apiField="allow_scheduling"
+          apiField="allow_scheduling"
           description={madeToOrder ? F.madeToOrderScheduling : undefined}
           checked={madeToOrder || v.allow_scheduling}
           disabled={madeToOrder || lockPublish}
@@ -305,63 +211,13 @@ function BoxForm({ boxId, initial, onClose }: { boxId: string | null; initial: V
       </Section>
 
       <Section title={F.sections.contents}>
-        {!v.grandma_id ? (
-          <p className="text-sm text-muted-foreground">{F.pickGrandmaFirst}</p>
-        ) : (
-          <>
-            {v.items.map((item, index) => (
-              <div key={index} className="grid items-end gap-2 sm:grid-cols-[1fr_8rem_auto]">
-                {item.product_id !== null ? (
-                  <SelectField
-                    label={F.product}
-                    required
-                    options={productOptions.map((p) => ({ value: p.id, label: p.name }))}
-                    value={item.product_id || undefined}
-                    onValueChange={(value) => updateItem(index, { product_id: value })}
-                  />
-                ) : (
-                  <TextField
-                    label={F.itemName}
-                    required
-                    maxLength={200}
-                    value={item.item_name}
-                    onChange={(e) => updateItem(index, { item_name: e.target.value })}
-                  />
-                )}
-                <NumberField label={F.quantity} required min={0.01} step="any" value={item.quantity} onChange={(e) => updateItem(index, { quantity: e.target.value })} />
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  aria-label={F.removeItem}
-                  onClick={() => set("items", v.items.filter((_, i) => i !== index))}
-                >
-                  <Trash2Icon />
-                </Button>
-              </div>
-            ))}
-            <div className="flex flex-wrap gap-2">
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => set("items", [...v.items, { product_id: "", item_name: "", quantity: "1" }])}
-              >
-                <PlusIcon />
-                {F.addProductItem}
-              </Button>
-              <Button type="button" variant="outline" size="sm" onClick={() => set("items", [...v.items, { product_id: null, item_name: "", quantity: "1" }])}>
-                <PlusIcon />
-                {F.addTextItem}
-              </Button>
-            </div>
-          </>
-        )}
-        {errors.items && (
-          <p role="alert" className="text-sm text-destructive">
-            {errors.items}
-          </p>
-        )}
+        <BoxContentsSection
+          items={v.items}
+          products={productOptions}
+          hasGrandma={Boolean(v.grandma_id)}
+          error={errors.items?.message ?? errors.items?.root?.message}
+          onChange={(items) => set("items", items)}
+        />
       </Section>
 
     </FormDialog>

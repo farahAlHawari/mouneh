@@ -4,6 +4,7 @@
  * @purpose Grandmas list (search, status, paging) with add / edit / details, status changes and grandma of
  *          the month. Each grandma has a «الأصوات» button for her voice recordings (moved here from boxes,
  *          Farah 2026-12-05; GrandmaVoicesDialog in shared/voice-messages).
+ * @a11y The title is h2: the only h1 on a dashboard page is the SiteHeader title (2026-12-06).
  */
 import { EyeIcon, MicIcon, PencilIcon, PlusIcon, SearchXIcon, StarIcon, UsersRoundIcon } from "lucide-react"
 import { useMemo, useState } from "react"
@@ -58,7 +59,7 @@ export function GrandmasPage() {
           <GrandmaPhoto url={row.original.image_url} />
           <button
             type="button"
-            className="max-w-56 whitespace-normal text-start font-semibold text-primary underline-offset-4 hover:underline wrap-break-word"
+            className="inline-flex min-h-6 min-w-6 max-w-56 items-center whitespace-normal text-start font-semibold text-primary underline-offset-4 hover:underline wrap-break-word"
             onClick={() => setDialog({ kind: "details", id: row.original.id })}
           >
             {row.original.name}
@@ -132,7 +133,7 @@ export function GrandmasPage() {
     <div className="flex min-w-0 flex-1 flex-col gap-5 p-4 md:p-6">
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div className="space-y-1">
-          <h1 className="text-xl font-semibold text-foreground md:text-2xl">{L.title}</h1>
+          <h2 className="text-xl font-semibold text-foreground md:text-2xl">{L.title}</h2>
           <p className="text-sm text-muted-foreground">{L.description}</p>
         </div>
         {canEdit && (

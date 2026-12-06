@@ -1,3 +1,15 @@
+/**
+ * @component PlanFormDialog
+ * @feature subscriptions
+ * @purpose Add / edit a subscription plan: name, type, grandma, box, season, price, duration, deliveries and a
+ *          picture (URL or uploaded file).
+ * @props plan (null = add), onClose.
+ * @rules - Checked by planSchema (react-hook-form + zodResolver via useZodForm); an image URL left as loaded is
+ *          not re-checked. The box must belong to the chosen grandma.
+ *        - Saves with the plan's updated_at (optimistic version); the file uploads once, before saving.
+ * @uses FormDialog, form fields, PlanPhoto, useZodForm, useSavePlan, plan lookups
+ * @used-by PlansPage
+ */
 import { useEffect, useRef, useState } from "react"
 import { toast } from "sonner"
 import { z } from "zod"
@@ -15,12 +27,21 @@ import { NumberField } from "@/shared/components/form-fields/NumberField"
 import { SelectField } from "@/shared/components/form-fields/SelectField"
 import { TextField } from "@/shared/components/form-fields/TextField"
 import { toApiError } from "@/shared/lib/api/api-error"
+import { useZodForm } from "@/shared/lib/forms/use-zod-form"
 
 const L = labels.plan
 const noSeason = "__none__"
 const imageTypes = ["image/jpeg", "image/png", "image/webp"]
 const maxBytes = 5 * 1024 * 1024
 const typeOptions = Object.entries(planTypes).map(([value, label]) => ({ value, label }))
+
+/** planSchema, where an image URL left as loaded is not re-checked (it is sent back unchanged). */
+function planFormSchema(initial: PlanFields) {
+  return z
+    .custom<PlanFields>((value) => typeof value === "object" && value !== null)
+    .transform((values) => ({ ...values, image_url: values.image_url === initial.image_url ? "" : values.image_url }))
+    .pipe(planSchema)
+}
 
 function optionsWithCurrent(data: LookupOption[] | undefined, current?: LookupOption) {
   const values = data ?? []
@@ -31,8 +52,8 @@ function optionsWithCurrent(data: LookupOption[] | undefined, current?: LookupOp
 export function PlanFormDialog({ plan, onClose }: { plan: Plan | null; onClose: () => void }) {
   const [initial] = useState(() => initialPlanFields(plan))
   const [version] = useState(plan?.updated_at)
-  const [values, setValues] = useState(initial)
-  const [errors, setErrors] = useState<Partial<Record<keyof PlanFields, string[]>>>({})
+  const [schema] = useState(() => planFormSchema(initial))
+  const { form, values, set: setField, error, parse } = useZodForm(schema, initial)
   const [fileError, setFileError] = useState<string>()
   const [file, setFile] = useState<File>()
   const [preview, setPreview] = useState<string>()
@@ -50,11 +71,6 @@ export function PlanFormDialog({ plan, onClose }: { plan: Plan | null; onClose: 
   useEffect(() => {
     if (preview) return () => URL.revokeObjectURL(preview)
   }, [preview])
-
-  function setField<K extends keyof PlanFields>(field: K, value: PlanFields[K]) {
-    setValues((current) => ({ ...current, [field]: value }))
-    setErrors((current) => ({ ...current, [field]: undefined }))
-  }
 
   function chooseFile(next?: File) {
     setFile(undefined)
@@ -74,13 +90,10 @@ export function PlanFormDialog({ plan, onClose }: { plan: Plan | null; onClose: 
 
   async function submit() {
     const unchangedImage = values.image_url === initial.image_url
-    const result = planSchema.safeParse({ ...values, image_url: unchangedImage ? "" : values.image_url })
-    if (!result.success) {
-      setErrors(z.flattenError(result.error).fieldErrors)
-      return false
-    }
+    const result = await parse()
+    if (!result.ok) return false
     if (!boxOptions.some(({ value }) => value === result.data.box_id)) {
-      setErrors({ box_id: [L.invalidBox] })
+      form.setError("box_id", { message: L.invalidBox })
       return false
     }
     if (file && !uploadedUrl.current) {
@@ -115,17 +128,17 @@ export function PlanFormDialog({ plan, onClose }: { plan: Plan | null; onClose: 
           isRetrying={lookupErrors.some((query) => query.isRetrying)} />
       )}
       <div className="grid gap-4 sm:grid-cols-2">
-        <TextField label={L.name} apiField="name" required value={values.name} error={errors.name?.[0]}
+        <TextField label={L.name} apiField="name" required value={values.name} error={error("name")}
           onChange={(event) => setField("name", event.target.value)} />
         <SelectField label={L.type} apiField="plan_type" required value={values.plan_type} options={typeOptions}
-          description={planCadence[values.plan_type]} disabled={save.isPending} error={errors.plan_type?.[0]}
+          description={planCadence[values.plan_type]} disabled={save.isPending} error={error("plan_type")}
           onValueChange={(value) => {
             const type = parsePlanType(value)
             if (type) setField("plan_type", type)
           }} />
         <SelectField label={L.grandma} apiField="grandma_id" required value={values.grandma_id}
           options={optionsWithCurrent(grandmas.data, plan?.grandma)} disabled={save.isPending || (grandmas.isLoading && !plan)}
-          error={errors.grandma_id?.[0]}
+          error={error("grandma_id")}
           onValueChange={(value) => {
             setField("grandma_id", value)
             setField("box_id", "")
@@ -133,32 +146,32 @@ export function PlanFormDialog({ plan, onClose }: { plan: Plan | null; onClose: 
         <SelectField label={L.box} apiField="box_id" required value={values.box_id} options={boxOptions}
           disabled={save.isPending || boxOptions.length === 0}
           description={!values.grandma_id ? L.pickGrandma : !boxes.isLoading && !boxes.error && boxOptions.length === 0 ? L.noBoxes : undefined}
-          error={errors.box_id?.[0]} onValueChange={(value) => setField("box_id", value)} />
+          error={error("box_id")} onValueChange={(value) => setField("box_id", value)} />
         <SelectField
           label={L.season}
           apiField="season_id"
           value={values.season_id || noSeason}
           options={[{ value: noSeason, label: L.noneSeason }, ...optionsWithCurrent(seasons.data, currentSeason)]}
           disabled={save.isPending || seasons.isLoading}
-          error={errors.season_id?.[0]}
+          error={error("season_id")}
           onValueChange={(value) => setField("season_id", value === noSeason ? "" : value)}
         />
         <SelectField label={labels.status} apiField="availability_status" value={values.availability_status}
           options={[{ value: values.availability_status, label: planStatuses[values.availability_status].label }]}
           disabled onValueChange={() => {}} />
-        <NumberField label={L.cost} apiField="price" required min={0} step="0.01" value={values.price} error={errors.price?.[0]}
+        <NumberField label={L.cost} apiField="price" required min={0} step="0.01" value={values.price} error={error("price")}
           onChange={(event) => setField("price", event.target.value)} />
         <NumberField label={L.days} apiField="duration_days" required min={1} step={1} value={values.duration_days}
-          error={errors.duration_days?.[0]} onChange={(event) => setField("duration_days", event.target.value)} />
+          error={error("duration_days")} onChange={(event) => setField("duration_days", event.target.value)} />
         <NumberField label={L.count} apiField="deliveries_count" required min={1} step={1} value={values.deliveries_count}
-          error={errors.deliveries_count?.[0]} onChange={(event) => setField("deliveries_count", event.target.value)} />
+          error={error("deliveries_count")} onChange={(event) => setField("deliveries_count", event.target.value)} />
       </div>
 
       <div className="flex items-start gap-3 border-t pt-4">
         <PlanPhoto url={preview ?? urlPreview} className="size-20" />
         <div className="flex min-w-0 flex-1 flex-col gap-3">
           <TextField label={L.imageUrl} apiField="image_url" description={L.imageHint} dir="ltr" inputMode="url"
-            value={values.image_url} error={errors.image_url?.[0]}
+            value={values.image_url} error={error("image_url")}
             onChange={(event) => {
               chooseFile()
               setField("image_url", event.target.value)

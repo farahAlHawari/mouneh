@@ -11,6 +11,7 @@
  *        side, up to 420px. Pills are the three order shortcuts (counts from the Backend), like the website's three
  *        benefit pills; nothing else sits in the hero. Only pages the admin can open. The illustration goes under the text below lg.
  * @used-by DashboardHomePage
+ * @a11y The title is h2: the only h1 on a dashboard page is the SiteHeader title (2026-12-06).
  */
 import type { LucideIcon } from "lucide-react"
 import { Link } from "react-router-dom"
@@ -52,9 +53,9 @@ export function WelcomeBanner({
     >
       <div className="min-w-0">
         <p className="text-sm font-light text-[var(--brand-text-subtle)]">{todayFormatter.format(now)}</p>
-        <h1 id="home-greeting" className="mt-2 text-[28px] leading-tight font-bold text-primary sm:text-4xl">
+        <h2 id="home-greeting" className="mt-2 text-[28px] leading-tight font-bold text-primary sm:text-4xl">
           {greeting}
-        </h1>
+        </h2>
         {pending !== null && today !== null && (
           <p className="mt-4 text-lg leading-snug font-light text-[var(--brand-dark-brown)] sm:text-xl">
             {L.welcome.summary(pending, today)}

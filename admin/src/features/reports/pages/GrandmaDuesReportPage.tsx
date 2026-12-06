@@ -1,3 +1,12 @@
+/**
+ * @page GrandmaDuesReportPage
+ * @feature reports
+ * @purpose Grandma dues report: filters, summary, per-grandma breakdown, print.
+ * @rules The page title is h2 (the only h1 is the SiteHeader title); grandma name links are at least 24px tall
+ *        (a11y pass 2026-12-06).
+ * @uses GrandmaDuesFilters, GrandmaDuesResults, useGrandmaDuesReport
+ * @used-by part-a-routes.tsx
+ */
 import { PrinterIcon, WalletIcon } from "lucide-react"
 import { useMemo, useState } from "react"
 
@@ -32,7 +41,7 @@ export function GrandmaDuesReportPage() {
           <button
             type="button"
             onClick={() => setOpenGrandmaId(original.grandma.id)}
-            className="block max-w-56 whitespace-normal text-start font-semibold wrap-break-word text-primary underline-offset-4 hover:underline print:hidden"
+            className="block min-h-6 min-w-6 max-w-56 whitespace-normal text-start font-semibold wrap-break-word text-primary underline-offset-4 hover:underline print:hidden"
           >{original.grandma.name}</button>
           <span className="hidden whitespace-normal print:inline">{original.grandma.name}</span>
         </>
@@ -48,7 +57,7 @@ export function GrandmaDuesReportPage() {
     <div className="flex min-w-0 flex-1 flex-col gap-5 p-4 md:p-6">
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div className="space-y-1">
-          <h1 className="text-xl font-semibold md:text-2xl">{L.title}</h1>
+          <h2 className="text-xl font-semibold md:text-2xl">{L.title}</h2>
           <p className="text-sm text-muted-foreground">{L.description}</p>
         </div>
         <Button variant="outline" disabled={!canPrint} onClick={() => window.print()}>

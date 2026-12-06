@@ -7,10 +7,12 @@
  *          checked again (address still saved, slot still open, dates not past, payment method active) and priced
  *          again before the summary steps open; the flow resumes at the first step that is no longer valid.
  *        - The payment card is never restored: the review step asks for it again.
+ *        - The restore's fetches retry once when cancelled (a step's own query on the same key unmounting cancels the
+ *          shared fetch): before this a reload mid-checkout showed «حدث خطأ غير متوقع» and went back to step 1.
  * @used-by components/CheckoutFlow
  */
 import { useCallback, useEffect, useRef, useState } from "react"
-import { useQueryClient } from "@tanstack/react-query"
+import { isCancelledError, useQueryClient, type FetchQueryOptions, type QueryClient, type QueryKey } from "@tanstack/react-query"
 import { QUERY_POLICY, queryKeys, toApiError } from "@/shared/api"
 import { addressApi } from "@/shared/address/address-api"
 import { useAuthStore } from "@/shared/auth"
@@ -26,6 +28,17 @@ import { availableSchedule, checkoutCartSignature, checkoutFormName, checkoutSco
 import { buildCheckoutRequest, EMPTY_DRAFT, GIFT_ALLOWED, type CheckoutDraft } from "../lib/checkout-request"
 import { requiresPriceConsent, type PriceChange } from "../lib/checkout-pricing"
 import { staleReferences, toCheckoutProblem } from "../lib/checkout-errors"
+
+/**
+ * fetchQuery for the restore: a step's own useQuery on the same key can unmount while the restore waits, and
+ * TanStack then cancels the shared fetch (CancelledError). One retry runs after that observer is gone.
+ */
+function fetchFresh<TData, TKey extends QueryKey>(client: QueryClient, options: FetchQueryOptions<TData, Error, TData, TKey>) {
+  return client.fetchQuery(options).catch((error: unknown) => {
+    if (isCancelledError(error)) return client.fetchQuery(options)
+    throw error
+  })
+}
 
 export type CheckoutPopup =
   | { kind: "price"; preview: OrderPreview; changes: PriceChange[]; nextStep: number }
@@ -173,7 +186,7 @@ export function useCheckout({ orderType, items, onPlaced }: Options) {
       let first = false
       let second = false
       if (orderType === "regular") {
-        const addresses = await client.fetchQuery({
+        const addresses = await fetchFresh(client, {
           ...QUERY_POLICY.account, queryKey: queryKeys.addresses(owner), staleTime: 0,
           queryFn: ({ signal }) => addressApi.list(signal),
         })
@@ -181,7 +194,7 @@ export function useCheckout({ orderType, items, onPlaced }: Options) {
         address = addresses.find((entry) => String(entry.id) === restored.addressId) ?? null
         if (address && (restored.schedulePicked || cart.schedule || scheduling === "required")) {
           const productIds = items.map((item) => item.productId)
-          const availability = await client.fetchQuery({
+          const availability = await fetchFresh(client, {
             ...QUERY_POLICY.availability, queryKey: queryKeys.availability(productIds), staleTime: 0,
             queryFn: ({ signal }) => checkoutApi.availability(productIds, signal),
           })
@@ -205,7 +218,7 @@ export function useCheckout({ orderType, items, onPlaced }: Options) {
       }
       const giftDone = !restored.giftSelected || forms.gift !== null
       const methods = first && second && giftDone && restored.step === 5 && restored.paymentId
-        ? await client.fetchQuery({
+        ? await fetchFresh(client, {
           ...QUERY_POLICY.reference, queryKey: queryKeys.paymentMethods, staleTime: 0,
           queryFn: ({ signal }) => checkoutApi.paymentMethods(signal),
         })

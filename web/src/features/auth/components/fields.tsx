@@ -7,7 +7,7 @@
  *        - PasswordInput: eye toggle at the end side (left in RTL). PhoneInput: digits typed LTR, no visible dial code
  *          (lib/phone adds +963 and limits what can be typed).
  *        - The eye icon fades in when it switches (m-fade).
- *        - TermsCheckbox: must be checked to register (swagger accept_terms).
+ *        - TermsCheckbox: must be checked to register (swagger accept_terms). Its tap area is 24px around the 18px box.
  * @uses b-tokens.css, lucide
  * @used-by LoginPage, RegisterPage, ForgotPasswordPage
  * @spec Figma Auth (Frame 1984079899/900) · docs/figma-auth-report.md
@@ -116,14 +116,19 @@ export function TermsCheckbox({ error, children, ...props }: TermsCheckboxProps)
   return (
     <div className="flex flex-col gap-2">
       <div className="flex items-center gap-2.5">
-        <span className="relative grid size-[18px] shrink-0 place-items-center">
+        {/* 24px tap area (WCAG 2.5.8) around the 18px box drawn by Figma. */}
+        <span className="relative grid size-6 shrink-0 place-items-center">
           <input
             id={id}
             type="checkbox"
             aria-invalid={error ? true : undefined}
             aria-describedby={error ? `${id}-error` : undefined}
-            className="peer size-full cursor-pointer appearance-none rounded-[2px] border-2 border-(--b-input-text) outline-none checked:border-brand-burgundy checked:bg-brand-burgundy focus-visible:ring-2 focus-visible:ring-brand-orange aria-invalid:border-brand-burgundy"
+            className="peer absolute inset-0 m-0 size-full cursor-pointer appearance-none rounded-[4px] outline-none focus-visible:ring-2 focus-visible:ring-brand-orange"
             {...props}
+          />
+          <span
+            aria-hidden="true"
+            className="pointer-events-none size-[18px] rounded-[2px] border-2 border-(--b-input-text) peer-checked:border-brand-burgundy peer-checked:bg-brand-burgundy peer-aria-invalid:border-brand-burgundy"
           />
           <Check
             aria-hidden="true"

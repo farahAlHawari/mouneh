@@ -1,10 +1,3 @@
-/**
- * @component Navbar
- * @feature foundation
- * @purpose Shared desktop and mobile/tablet navigation shell.
- * @rules Keep desktop layout unchanged; center the brand between mobile/tablet controls.
- * @used-by MainLayout
- */
 import { Link, NavLink, useLocation } from "react-router-dom"
 import { HeaderActions } from "@/features/header-actions/HeaderActions"
 import { Container } from "@/components/shared/Container"
@@ -15,15 +8,18 @@ import { isSearchOnlyNavigation, MENU_LINKS, navLinkTypography } from "./NavLink
 
 const navLinkClass = "block whitespace-nowrap border-b-2 px-2 py-3 text-center transition-colors"
 const inactiveNavLinkClass = "border-transparent font-light text-brand-ink hover:text-brand-burgundy"
+// الرئيسية: الهيدر خمري بنقش الهوية (wine-pattern في hero-motion.css) فوق الهيرو، باللوغو الفاتح الرسمي
+const inactiveHomeLinkClass = "border-transparent font-light text-brand-cream/90 hover:text-brand-orange"
 
 export function Navbar() {
     const location = useLocation()
+    const onHome = location.pathname === "/"
 
     return (
-        <header className="sticky top-0 z-40 bg-brand-paper">
-        <Container className="relative flex h-18 max-w-[1440px] items-center justify-between gap-2 max-xl:grid max-xl:h-16 max-xl:grid-cols-[1fr_auto_1fr] xl:grid xl:h-[107px] xl:grid-cols-[1fr_auto_1fr] min-[1440px]:px-[55px]">
-            <Link to="/" aria-label="مونة — الصفحة الرئيسية" className="shrink-0 justify-self-start max-xl:col-start-2 max-xl:row-start-1 max-xl:justify-self-center">
-            <img src={ASSETS.logo} alt="مونة" width={166} height={68} className="h-11 w-auto xl:h-[67px]" />
+        <header className={cn("sticky top-0 z-40", onHome ? "wine-pattern bg-brand-burgundy" : "bg-brand-paper")}>
+        <Container className="flex h-18 max-w-[1440px] items-center justify-between gap-2 max-sm:grid max-sm:h-22 max-sm:grid-cols-[44px_1fr_80px] xl:grid xl:h-[107px] xl:grid-cols-[1fr_auto_1fr] min-[1440px]:px-[55px]">
+            <Link to="/" aria-label="مونة — الصفحة الرئيسية" className="shrink-0 justify-self-start max-sm:col-start-2 max-sm:row-start-1 max-sm:justify-self-center">
+            <img src={onHome ? ASSETS.logoLight : ASSETS.logo} alt="مونة" width={onHome ? 285 : 166} height={onHome ? 132 : 68} className="h-11 w-auto xl:h-[67px]" />
             </Link>
 
             <nav aria-label="التنقل الرئيسي" className="hidden xl:block">
@@ -39,8 +35,8 @@ export function Navbar() {
                         navLinkClass,
                         navLinkTypography,
                         isActive
-                            ? "border-brand-burgundy font-normal text-brand-burgundy"
-                            : inactiveNavLinkClass
+                            ? onHome ? "border-brand-orange font-normal text-brand-orange" : "border-brand-burgundy font-normal text-brand-burgundy"
+                            : onHome ? inactiveHomeLinkClass : inactiveNavLinkClass
                         )
                     }
                     >
@@ -51,7 +47,7 @@ export function Navbar() {
             </ul>
             </nav>
 
-            <div className="flex shrink-0 items-center gap-2 justify-self-end max-xl:contents">
+            <div className="flex shrink-0 items-center gap-2 justify-self-end max-sm:contents">
             <HeaderActions />
             <MobileNav />
             </div>

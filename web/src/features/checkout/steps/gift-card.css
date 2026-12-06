@@ -1,0 +1,43 @@
+/**
+ * @module features/checkout/steps/gift-card.css
+ * @purpose Motion of the gift card preview (GiftStep): the card hangs from its pin, and a pen writes while the message
+ *          is typed.
+ * @rules - transform / opacity only. The card's resting tilt is Tailwind's `rotate` property (-1.5deg); the animation
+ *          moves `transform` around 0, so both add up and the card always settles back on Figma's tilt.
+ *        - The swing turns around the pin hole (top centre), like a tag hanging from a nail, and dies down.
+ *        - prefers-reduced-motion: no swing, no pen moves (the pen still shows while typing).
+ */
+@keyframes gift-hang {
+  0% { opacity: 0; transform: translateY(-22px) rotate(0); }
+  16% { opacity: 1; transform: translateY(0) rotate(6deg); }
+  32% { transform: rotate(-5deg); }
+  48% { transform: rotate(3.2deg); }
+  64% { transform: rotate(-2deg); }
+  80% { transform: rotate(0.9deg); }
+  100% { transform: rotate(0); }
+}
+
+@keyframes gift-pen {
+  0%, 100% { transform: translate(0, 0) rotate(0); }
+  25% { transform: translate(-1.5px, -1px) rotate(-8deg); }
+  50% { transform: translate(1px, 0.5px) rotate(4deg); }
+  75% { transform: translate(-1px, 1px) rotate(-5deg); }
+}
+
+@keyframes gift-pen-in { from { opacity: 0; transform: translateY(-4px); } }
+
+.gift-hang {
+  transform-origin: 50% -2px;
+  animation: gift-hang 1.6s var(--m-ease-out, ease-out) backwards;
+}
+
+.gift-pen {
+  display: inline-block;
+  vertical-align: -0.1em;
+  margin-inline-start: 0.25em;
+  animation: gift-pen-in 180ms ease-out, gift-pen 0.45s ease-in-out 180ms infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gift-hang, .gift-pen { animation: none; }
+}

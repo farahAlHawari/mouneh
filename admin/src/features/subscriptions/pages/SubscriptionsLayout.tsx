@@ -6,6 +6,7 @@
  *        dashboard (restyle only, 2026-12-05, approved by Farah). SubscriptionIndex sends an admin without
  *        subscriptions.view to the deliveries page.
  * @used-by part-a-routes
+ * @a11y The title is h2: the only h1 on a dashboard page is the SiteHeader title (2026-12-06).
  */
 import type { ReactNode } from "react"
 import { Navigate, Outlet } from "react-router-dom"
@@ -28,7 +29,7 @@ export function SubscriptionsLayout() {
   return (
     <div className="flex min-w-0 flex-1 flex-col gap-5 p-4 md:p-6">
       <header className="space-y-3">
-        <h1 className="text-xl font-bold text-primary md:text-2xl">{L.title}</h1>
+        <h2 className="text-xl font-bold text-primary md:text-2xl">{L.title}</h2>
         <FilterBar
           label={L.title}
           items={links

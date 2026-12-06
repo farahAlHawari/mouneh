@@ -1,4 +1,17 @@
+/**
+ * @component ProductForm
+ * @feature products
+ * @purpose Add / edit a product: basics, pricing and stock, sales channels and scheduling, in four cards.
+ * @props product (null = add), canPriceStock, canPublish, onSave(input, updatedAt), onCancel.
+ * @rules - Checked by productFormSchema (react-hook-form + zodResolver via useZodForm); no stock for
+ *          made-to-order, no lead time unless it applies. Shipping is refused when the category does not allow it.
+ *        - Price / stock and status / channels follow the admin's permissions; the Backend enforces them (403).
+ *        - Saves with the product's updated_at; API errors show under their field and above the buttons.
+ * @uses form fields, Card, useZodForm, useProductFormLookups
+ * @used-by ProductFormPage
+ */
 import { useRef, useState, type FormEvent, type ReactNode } from "react"
+import type { Path, PathValue } from "react-hook-form"
 import { z } from "zod"
 
 import { Button } from "@/components/ui/button"
@@ -16,13 +29,28 @@ import { TextareaField } from "@/shared/components/form-fields/TextareaField"
 import { TextField } from "@/shared/components/form-fields/TextField"
 import { sharedLabels } from "@/shared/labels"
 import { toApiError, type ApiError } from "@/shared/lib/api/api-error"
+import { useZodForm } from "@/shared/lib/forms/use-zod-form"
 
 const noSeason = "__none__"
 const fulfillmentOptions = Object.entries(fulfillmentLabels).map(([value, label]) => ({ value, label }))
 const statusOptions = Object.entries(statusLabels).map(([value, label]) => ({ value, label }))
 
 type Field = keyof ProductFormValues | `channels.${keyof Channels}`
-type FormErrors = Partial<Record<Field, string[]>>
+
+/**
+ * productFormSchema without the fields that do not apply: no stock for made-to-order, and no lead time unless
+ * it is made-to-order or the ready product already has one.
+ */
+function productSchema(product: Product | null) {
+  return z
+    .custom<ProductFormValues>((value) => typeof value === "object" && value !== null)
+    .transform((values) => {
+      const madeToOrder = values.fulfillment_type === "made_to_order"
+      const showLeadTime = madeToOrder || (product?.fulfillment_type === "ready" && product.lead_time_days != null)
+      return { ...values, stock: madeToOrder ? "" : values.stock, lead_time_days: showLeadTime ? values.lead_time_days : "" }
+    })
+    .pipe(productFormSchema)
+}
 
 function ProductSection({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -44,9 +72,10 @@ export function ProductForm({ product, canPriceStock, canPublish, onSave, onCanc
   onSave: (input: ProductInput, updatedAt?: string) => Promise<void>
   onCancel: () => void
 }) {
-  const [values, setValues] = useState(() => initialProductValues(product))
+  const [schema] = useState(() => productSchema(product))
+  const [initial] = useState(() => initialProductValues(product))
+  const { form, values, set, error, parse } = useZodForm(schema, initial)
   const [updatedAt] = useState(product?.updated_at)
-  const [errors, setErrors] = useState<FormErrors>({})
   const [serverError, setServerError] = useState<ApiError>()
   const [pending, setPending] = useState(false)
   const submitting = useRef(false)
@@ -61,27 +90,20 @@ export function ProductForm({ product, canPriceStock, canPublish, onSave, onCanc
   const seasons = includeCurrent(lookups.seasons.data ?? [], product?.season)
   const category = categories.find(({ id }) => id === values.category_id)
 
-  const fieldError = (field: Field) => errors[field]?.[0] ?? serverError?.fieldErrors[field]
-  function setField<K extends keyof ProductFormValues>(key: K, value: ProductFormValues[K]) {
-    setValues((current) => ({ ...current, [key]: value }))
-    setErrors((current) => ({ ...current, [key]: undefined }))
+  const fieldError = (field: Field) => error(field) ?? serverError?.fieldErrors[field]
+  function setField<K extends Path<ProductFormValues>>(key: K, value: PathValue<ProductFormValues, K>) {
+    set(key, value)
     setServerError(undefined)
   }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (submitting.current) return
-    const result = productFormSchema.safeParse({
-      ...values,
-      stock: madeToOrder ? "" : values.stock,
-      lead_time_days: showLeadTime ? values.lead_time_days : "",
-    })
-    const fieldErrors: FormErrors = result.success ? {} : z.flattenError(result.error).fieldErrors
-    const invalidShipping = category?.allows_shipping === false && values.channels.shipping
-    if (invalidShipping) fieldErrors["channels.shipping"] = [L.shippingBlocked]
-    setErrors(fieldErrors)
     setServerError(undefined)
-    if (!result.success || invalidShipping) return
+    const result = await parse()
+    const invalidShipping = category?.allows_shipping === false && values.channels.shipping
+    if (invalidShipping) form.setError("channels.shipping", { message: L.shippingBlocked })
+    if (!result.ok || invalidShipping) return
 
     submitting.current = true
     setPending(true)
@@ -139,7 +161,7 @@ export function ProductForm({ product, canPriceStock, canPublish, onSave, onCanc
             error={fieldError("category_id")}
             onValueChange={(value) => {
               setField("category_id", value)
-              setErrors((current) => ({ ...current, "channels.shipping": undefined }))
+              form.clearErrors("channels.shipping")
             }}
           />
           <SelectField
@@ -193,7 +215,7 @@ export function ProductForm({ product, canPriceStock, canPublish, onSave, onCanc
               error={fieldError(`channels.${channel}`)}
               onCheckedChange={(checked) => {
                 setField("channels", { ...values.channels, [channel]: checked })
-                setErrors((current) => ({ ...current, [`channels.${channel}`]: undefined }))
+                form.clearErrors(`channels.${channel}`)
               }}
             />
           ))}

@@ -6,6 +6,7 @@
  *        the end goes to the last one. Motion: the cards come in one after another when a new list arrives (keyed by its
  *        orders, so the dimmed previous page does not replay); a card lifts on hover. OrderSummary has no picture, so the card image depends on the order
  *        type, and no period, so only the date is shown (ط2).
+ *        Card + header from shared AccountSection, empty list from shared EmptyState.
  * @data GET /orders?status_group
  * @used-by router (/account/orders)
  * @spec concept §3.9-ج · Figma «الحساب الشخصي(طلباتي)»
@@ -13,6 +14,8 @@
 import "@/shared/styles/motion.css"
 import { useEffect } from "react"
 import { ChevronLeft, ShoppingBag } from "lucide-react"
+import { AccountSection } from "@/shared/ui/AccountSection"
+import { EmptyState } from "@/shared/ui/EmptyState"
 import { Link, useSearchParams } from "react-router-dom"
 import { ASSETS } from "@/lib/assets"
 import { cn } from "@/lib/utils"
@@ -54,12 +57,7 @@ export function OrdersPage() {
   })
 
   return (
-    <section aria-labelledby="orders-title" className="rounded-[22px] border border-(--b-stroke) bg-brand-cream/60 p-4 sm:p-5">
-      <h1 id="orders-title" className="flex items-center gap-3 text-2xl leading-none font-bold text-brand-burgundy">
-        <ShoppingBag className="size-6" strokeWidth={1.6} aria-hidden="true" />
-        {L.title}
-      </h1>
-      <p className="mt-3 text-base leading-none font-light text-(--b-text-subtle)">{L.subtitle}</p>
+    <AccountSection id="orders-title" icon={ShoppingBag} title={L.title} subtitle={L.subtitle}>
 
       <FilterTabs
         label={L.filters}
@@ -76,15 +74,7 @@ export function OrdersPage() {
             const { data, meta } = orders.data!
             if (data.length === 0) {
               return (
-                <div key={group} className="m-enter flex flex-col items-center gap-5 py-14 text-center">
-                  <p className="text-lg font-light text-(--b-text-soft)">{L.empty}</p>
-                  <Link
-                    to="/products"
-                    className="grid h-[46px] place-items-center rounded-[10px] bg-brand-burgundy px-8 text-base font-light text-(--b-on-primary) outline-none hover:opacity-90 focus-visible:ring-2 focus-visible:ring-brand-orange"
-                  >
-                    {L.browse}
-                  </Link>
-                </div>
+                <EmptyState key={group} icon={ShoppingBag} message={L.empty} action={{ label: L.browse, to: "/products" }} />
               )
             }
             const from = (page - 1) * limit + 1
@@ -108,7 +98,7 @@ export function OrdersPage() {
           }}
         </QueryGate>
       </div>
-    </section>
+    </AccountSection>
   )
 }
 

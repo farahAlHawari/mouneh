@@ -3,6 +3,9 @@
  * @feature account
  * @purpose Shell of every /account page: side menu, welcome banner and the page outlet.
  * @rules Menu items are exactly Figma's; notifications open from the header bell (/notifications). Logout asks for confirmation (LogoutDialog) first.
+ *        Banner and side ornament are the designer's full-resolution watercolours (2026-12-06), cropped as Figma
+ *        (object-cover: banner to the header height, ornament to 436×200). The banner fades out like Figma's: towards
+ *        the greeting (the picture's own right edge, so a physical mask-r) and along its bottom.
  *        The burgundy row of the current item has radius 12 (Figma update 2026-12-05, was 6).
  *        Below lg (no mobile design in Figma) the menu is a tab strip: icon above the label, current page burgundy
  *        with an underline, logout after a divider.
@@ -96,9 +99,9 @@ export function AccountLayout() {
           <img
             src="/images/account-ornament.webp"
             alt=""
-            className="mt-[46px] hidden w-full rounded-[10px] lg:block"
-            width={436}
-            height={200}
+            className="mt-[46px] hidden aspect-[436/200] w-full rounded-[10px] object-cover lg:block"
+            width={1000}
+            height={571}
           />
         </aside>
 
@@ -114,9 +117,9 @@ export function AccountLayout() {
             <img
               src="/images/account-banner.webp"
               alt=""
-              className="absolute end-0 top-0 hidden h-full w-[550px] object-cover object-left md:block xl:h-[155px]"
-              width={1095}
-              height={307}
+              className="absolute end-0 top-0 hidden h-full w-[550px] object-cover object-left mask-r-from-60% mask-r-to-98% mask-b-from-82% md:block xl:h-[155px]"
+              width={1400}
+              height={468}
             />
           </header>
           <div key={pathname} className="m-enter mt-5">

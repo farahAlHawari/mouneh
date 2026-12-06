@@ -7,6 +7,7 @@
  *        Out of scope and removed from the block: Google login, sign-up, forgot password.
  *        The card rises in on open (m-enter). Phone has no placeholder and no hint (Farah, 2026-12-05): the rule
  *        (10 digits, or + country code and number) is checked on submit and only the error explains it.
+ *        «تسجيل الدخول» is the page h1 (coach review 2026-12-05), styled as the card title.
  * @uses Card, Field, Input, Button, Spinner
  * @used-by LoginPage
  */
@@ -19,7 +20,6 @@ import {
   CardContent,
   CardDescription,
   CardHeader,
-  CardTitle,
 } from "@/components/ui/card"
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
@@ -58,7 +58,7 @@ export function LoginForm({
     <div className={cn("m-enter flex flex-col gap-6", className)}>
       <Card>
         <CardHeader>
-          <CardTitle className="text-2xl font-bold text-primary">{authLabels.title}</CardTitle>
+          <h1 data-slot="card-title" className="font-heading text-2xl leading-normal font-bold text-primary">{authLabels.title}</h1>
           <CardDescription>{authLabels.subtitle}</CardDescription>
         </CardHeader>
         <CardContent>

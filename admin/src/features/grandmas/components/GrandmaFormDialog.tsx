@@ -1,3 +1,13 @@
+/**
+ * @component GrandmaFormDialog
+ * @feature grandmas
+ * @purpose Add / edit a grandma: name, status (add only), picture URL, bio, story, admin phone and order hours.
+ * @props grandma (null = add), canChangeStatus, onClose.
+ * @rules - Checked by grandmaInputSchema (react-hook-form + zodResolver via useZodForm); on edit only changed
+ *          fields are sent (the API leaves omitted fields unchanged).
+ * @uses FormDialog, TextField, TextareaField, SelectField, GrandmaPhoto, useZodForm, useSaveGrandma
+ * @used-by GrandmasPage
+ */
 import { useState } from "react"
 import { z } from "zod"
 
@@ -10,9 +20,9 @@ import { FormDialog } from "@/shared/components/form-dialog/FormDialog"
 import { SelectField } from "@/shared/components/form-fields/SelectField"
 import { TextareaField } from "@/shared/components/form-fields/TextareaField"
 import { TextField } from "@/shared/components/form-fields/TextField"
+import { useZodForm } from "@/shared/lib/forms/use-zod-form"
 
 type FormValues = Required<GrandmaInput>
-type FormErrors = Partial<Record<keyof FormValues, string[]>>
 
 function initialValues(grandma: Grandma | null): FormValues {
   return {
@@ -28,6 +38,25 @@ function initialValues(grandma: Grandma | null): FormValues {
   }
 }
 
+/**
+ * grandmaInputSchema on the fields that changed: the API leaves omitted fields unchanged, and empty strings can
+ * clear bio and story.
+ */
+function grandmaFormSchema(initial: FormValues) {
+  const optional = ["image_url", "bio", "story", "admin_phone", "order_hours_from", "order_hours_to"] as const
+  return z
+    .custom<FormValues>((value) => typeof value === "object" && value !== null)
+    .transform((values) => {
+      const input: z.input<typeof grandmaInputSchema> = { name: values.name, status: values.status }
+      for (const field of optional) {
+        const value = values[field].trim()
+        if (value !== initial[field].trim()) input[field] = value
+      }
+      return input
+    })
+    .pipe(grandmaInputSchema)
+}
+
 export function GrandmaFormDialog({
   grandma,
   canChangeStatus,
@@ -38,38 +67,14 @@ export function GrandmaFormDialog({
   onClose: () => void
 }) {
   const [initial] = useState(() => initialValues(grandma))
-  const [values, setValues] = useState(initial)
+  const [schema] = useState(() => grandmaFormSchema(initial))
+  const { values, set: setField, error, parse } = useZodForm(schema, initial)
   const [previewUrl, setPreviewUrl] = useState(initial.image_url)
-  const [errors, setErrors] = useState<FormErrors>({})
   const save = useSaveGrandma(grandma?.id ?? null)
 
-  function setField<K extends keyof FormValues>(field: K, value: FormValues[K]) {
-    setValues((current) => ({ ...current, [field]: value }))
-    setErrors((current) => ({ ...current, [field]: undefined }))
-  }
-
-  function changed(field: Exclude<keyof FormValues, "name" | "status">) {
-    const value = values[field].trim()
-    // The API leaves omitted fields unchanged. Empty strings can clear bio and story.
-    return value !== initial[field].trim() ? value : undefined
-  }
-
   async function submit() {
-    const result = grandmaInputSchema.safeParse({
-      name: values.name,
-      status: values.status,
-      image_url: changed("image_url"),
-      bio: changed("bio"),
-      story: changed("story"),
-      admin_phone: changed("admin_phone"),
-      order_hours_from: changed("order_hours_from"),
-      order_hours_to: changed("order_hours_to"),
-    })
-    if (!result.success) {
-      setErrors(z.flattenError(result.error).fieldErrors)
-      return false
-    }
-
+    const result = await parse()
+    if (!result.ok) return false
     await save.run(result.data)
   }
 
@@ -81,7 +86,7 @@ export function GrandmaFormDialog({
           apiField="name"
           required
           value={values.name}
-          error={errors.name?.[0]}
+          error={error("name")}
           onChange={(event) => setField("name", event.target.value)}
         />
         <SelectField
@@ -92,7 +97,7 @@ export function GrandmaFormDialog({
           value={values.status}
           disabled={grandma !== null || save.isPending}
           description={grandma && canChangeStatus ? L.editStatusHint : undefined}
-          error={errors.status?.[0]}
+          error={error("status")}
           onValueChange={(value) => {
             const status = parseGrandmaStatus(value)
             if (status) setField("status", status)
@@ -110,7 +115,7 @@ export function GrandmaFormDialog({
             dir="ltr"
             inputMode="url"
             value={values.image_url}
-            error={errors.image_url?.[0]}
+            error={error("image_url")}
             onChange={(event) => setField("image_url", event.target.value)}
             onBlur={(event) => setPreviewUrl(event.target.value.trim())}
           />
@@ -122,7 +127,7 @@ export function GrandmaFormDialog({
         apiField="bio"
         rows={2}
         value={values.bio}
-        error={errors.bio?.[0]}
+        error={error("bio")}
         onChange={(event) => setField("bio", event.target.value)}
       />
       <TextareaField
@@ -130,7 +135,7 @@ export function GrandmaFormDialog({
         apiField="story"
         rows={3}
         value={values.story}
-        error={errors.story?.[0]}
+        error={error("story")}
         onChange={(event) => setField("story", event.target.value)}
       />
       <TextField
@@ -139,7 +144,7 @@ export function GrandmaFormDialog({
         type="tel"
         dir="ltr"
         value={values.admin_phone}
-        error={errors.admin_phone?.[0]}
+        error={error("admin_phone")}
         onChange={(event) => setField("admin_phone", event.target.value)}
       />
       <div className="grid gap-4 sm:grid-cols-2">
@@ -149,7 +154,7 @@ export function GrandmaFormDialog({
           type="time"
           dir="ltr"
           value={values.order_hours_from}
-          error={errors.order_hours_from?.[0]}
+          error={error("order_hours_from")}
           onChange={(event) => setField("order_hours_from", event.target.value)}
         />
         <TextField
@@ -158,7 +163,7 @@ export function GrandmaFormDialog({
           type="time"
           dir="ltr"
           value={values.order_hours_to}
-          error={errors.order_hours_to?.[0]}
+          error={error("order_hours_to")}
           onChange={(event) => setField("order_hours_to", event.target.value)}
         />
       </div>

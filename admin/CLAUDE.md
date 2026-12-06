@@ -25,10 +25,10 @@ Foundation (Layout, Sidebar, routing, permissions, shared components, api-client
 ## التقنيات المعتمدة (المثبتة فعلياً)
 - React 19، TypeScript 6، Vite 8 (port 5174)، Tailwind v4، shadcn/ui 4 (style `radix-vega`)، radix-ui، lucide-react، `cn` (عبر `@/lib/utils`). الخط: Cairo Variable مستضاف ذاتياً (`@fontsource-variable/cairo`).
 - React Router 7 (`react-router-dom`)، TanStack Table 9، Zod 4، axios (أساس Shared API Client).
-- TanStack Query 5 + Devtools (dev فقط) — معتمدة 2026-12-02. **غير معتمدة بعد:** React Hook Form، date-fns، react-day-picker، MSW. لا تضف أي مكتبة دون موافقة Farah.
+- TanStack Query 5 + Devtools (dev فقط) — معتمدة 2026-12-02. React Hook Form + `@hookform/resolvers` وVitest (dev) — معتمدة 2026-12-06. **غير معتمدة بعد:** date-fns، react-day-picker، MSW. لا تضف أي مكتبة دون موافقة Farah.
 - لا تعدّل إعدادات TS/ESLint/Vite/Build دون موافقة.
 - `openapi-typescript` (dev، 2026-11-29، مع `overrides` لـ TS 6): Types الـ API مولّدة في `src/shared/types/api/schema.d.ts` (لا تعدّله؛ استورد من `@/shared/types/api`).
-- Scripts: `npm run dev` / `build` / `lint` / `gen:api-types`. Type check: `npx tsc -p tsconfig.app.json --noEmit`. لا يوجد سكربت اختبارات.
+- Scripts: `npm run dev` / `build` / `lint` / `gen:api-types`. Type check: `npx tsc -p tsconfig.app.json --noEmit`. الاختبارات: `npm test` (Vitest، منطق صافٍ فقط: `src/**/*.test.ts`، الإعداد `vitest.config.ts`).
 
 ## البنية
 - `src/components/ui/` — مكونات shadcn (تبقى مكانها). إضافة مكون: `npx shadcn@latest add <name>` فقط. لا تعديل يدوي إلا Theme Tokens.
@@ -45,7 +45,7 @@ Foundation (Layout, Sidebar, routing, permissions, shared components, api-client
 - **عرض الطلبات المشترك:** أنواع/حالات الطلب وتسمياتها وشاراتها في `src/shared/order-display/` (استخدمها أي Feature تعرض طلبات). منطق الطلبات في `features/orders` فقط.
 - **العملاء والتصنيفات:** `src/features/customers/` (قائمة + ملف بأقسام حسب الصلاحية) و`src/features/taxonomy/` (عنصر فرعي تحت «المنتجات»). الروابط: `customerDetailsPath`، `customerOrdersPath`، `customerSubscriptionsPath`.
 - **الصناديق والرسائل الصوتية:** `src/features/boxes/` (عنصر فرعي تحت «المنتجات»): قائمة + `BoxFormDialog` (حقول المنتج مؤقتاً حتى C8؛ الشحن يحترم `Category.allows_shipping` والمحتويات) + الصور + تبويب التسجيلات الصوتية للجدة (رفع عبر `FileUploadButton`). **لا QR في الداشبورد** (قرار 2026-12-01): لا ربط رسالة بصندوق ولا رمز. **المدراء والسجل** بشكل الـ Swagger (`/super-admin/*`، المفاتيح ← ids عبر `usePermissionCatalog`).
-- **نماذج:** `shared/components/form-dialog/FormDialog.tsx` (إضافة/تعديل، يُركّب فقط عند الفتح، يعرض خطأ الـ API ويبقى مفتوحاً).
+- **نماذج:** `shared/components/form-dialog/FormDialog.tsx` (إضافة/تعديل، يُركّب فقط عند الفتح، يعرض خطأ الـ API ويبقى مفتوحاً). الحالة والتحقق عبر `useZodForm` (`shared/lib/forms/use-zod-form.ts`: RHF + zodResolver) — لا `useState` + `safeParse` يدوي.
 - **قراءة البيانات (ADM-API):** كل جلب عبر طبقة الـ api + `useApiQuery`/`useListQuery` بمفاتيح `shared/lib/query/query-keys.ts` وسياسة `query-config.ts`؛ لا fetch مباشر من مكوّن، ولا مفتاح مكتوب يدوياً.
 - **الفلاتر بالـ URL فقط:** `useListParams` (قوائم) و`useUrlParam` (تبويب/صفحة مفردة) و`useSearchInput` (بحث 400ms). لا `useState` لفلتر أو صفحة، ولا فلترة محلية.
 - **الكتابة:** `useAppMutation` بإبطال محدد بالـ prefix؛ حقول النماذج تأخذ `apiField` لعرض 422. المرجعيات المشتركة في `shared/lib/reference/`. التواريخ `format/date.ts` والمبالغ `format/number.ts`.

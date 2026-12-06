@@ -4,7 +4,7 @@
  * @purpose In-app notifications, a page of its own opened from the header bell: all / unread, grouped by day, read state and link to the order.
  * @rules - Layout as Figma «الإشعارات» (Desktop UI): header (88px sand bell circle, title Bold 32, subtitle Light 16);
  *          cream box (1320 max, radius 24, 1px stroke, padding 30/24/24, gap 21) with the tabs and «تحديد الكل كمقروء»
- *          on one row, day labels, cards and pagination. Empty: bell-off circle + «لا يوجد إشعارات» (Bold 32).
+ *          on one row, day labels, cards and pagination. Empty: shared EmptyState large (bell-off circle + «لا يوجد إشعارات», Bold 32).
  *        - Card: radius 15, 1px stroke, padding 17/18, gap 16; unread = sand card + cream 51px icon box + burgundy dot at
  *          the end; read = cream card + sand icon box. Title Bold 20 (type title), message Light 16, time Light 12:
  *          «منذ 10 دقائق» today, «أمس، 10:30 ص» before.
@@ -22,6 +22,7 @@
  */
 import "@/shared/styles/motion.css"
 import "@/shared/styles/b-tokens.css"
+import { EmptyState } from "@/shared/ui/EmptyState"
 import {
   Bell,
   BellOff,
@@ -131,12 +132,7 @@ export function NotificationsPage() {
           <QueryGate queries={[list]} skeleton={<NotificationsSkeleton />}>
             {() =>
               items.length === 0 ? (
-                <div key={String(unreadOnly)} className="m-enter flex flex-col items-center gap-4 py-6 text-center">
-                  <span className="grid size-[72px] place-items-center rounded-full bg-brand-sand text-brand-burgundy md:size-[88px]">
-                    <BellOff className="size-8 md:size-10" strokeWidth={2} aria-hidden="true" />
-                  </span>
-                  <p className="text-2xl leading-tight font-bold text-brand-burgundy md:text-[32px]">{unreadOnly ? L.emptyUnread : L.empty}</p>
-                </div>
+                <EmptyState key={String(unreadOnly)} icon={BellOff} size="large" message={unreadOnly ? L.emptyUnread : L.empty} className="gap-4 py-6" />
               ) : (
                 <div key={`${unreadOnly}-${page}`} className="flex flex-col gap-[21px]">
                   {groupByDay(items).map(([day, group]) => (
