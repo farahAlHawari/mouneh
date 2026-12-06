@@ -1,7 +1,11 @@
-/* «من نحن»: حركة كروت الحكاية (AboutPage.tsx).
-   - الكرت (.story = غلاف Reveal، .story-card جوّاه) بيطلع مع السكرول، والصورة بتنكشف من جهة النص لبرّا (clip-path)، بعدين العنوان والنص والزر.
+/* «من نحن»: شكل وحركة الكروت (AboutPage.tsx) حسب Figma.
+   - .story = غلاف Reveal، .story-card جوّاه. الكرت بيطلع مع السكرول، والصورة بتنكشف من جهة النص (clip-path)،
+     بعدين العنوان والخط البرتقالي والنص والزر.
    - --py (parallax) و --rx/--ry (ميلان مع الماوس) بيحدّثهم useStoryMotion.
-   - clip-path ما إلو خصائص منطقية: الاتجاهات تحت لـ RTL، ومقلوبة بـ :dir(ltr). */
+   - رحلة مونة: الخطوات وحدة ورا التانية، والأسهم المنقطة بتنرسم بينها، والأيقونات بتطفو شوي، والأغصان بتتمايل.
+   - clip-path والتدرّج ما إلهم خصائص منطقية: الاتجاهات لـ RTL، ومقلوبة بـ :dir(ltr). */
+
+/* ---------- كروت الحكاية ---------- */
 .story-card {
   transition: translate 0.5s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.5s ease;
 }
@@ -12,6 +16,7 @@
 
 .story-media {
   --wipe-from: inset(100% 0 0 0);
+  position: relative;
   overflow: hidden;
   clip-path: var(--wipe-from);
   transform: perspective(1100px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
@@ -20,7 +25,7 @@
     transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
 }
 @media (min-width: 768px) {
-  /* الصورة عاليسار (RTL) بالكرت الفردي: بتنكشف من اليمين (جهة النص) لليسار، والزوجي بالعكس. */
+  /* الكرت الأول: الصورة عاليسار (RTL) بتنكشف من اليمين (جهة النص)؛ التاني بالعكس. */
   .story:nth-child(odd) .story-media:dir(rtl),
   .story:nth-child(even) .story-media:dir(ltr) { --wipe-from: inset(0 0 0 100%); }
   .story:nth-child(even) .story-media:dir(rtl),
@@ -28,12 +33,33 @@
 }
 .is-revealed .story-media { clip-path: inset(0 0 0 0); }
 
-.story-media img {
+.story-photo {
   transform: translate3d(0, var(--py, 0px), 0) scale(1.14);
   transition: scale 0.9s cubic-bezier(0.22, 1, 0.36, 1);
   will-change: transform;
 }
-.story-card:hover .story-media img { scale: 1.05; }
+.story-card:hover .story-photo { scale: 1.05; }
+
+/* صورة الجدة بتذوب بالأبيض من جهة النص (Figma) */
+@media (min-width: 768px) {
+  .story-fade::after {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inline-size: 28%;
+    inset-inline-start: 0;
+    pointer-events: none;
+  }
+  .story-fade:dir(rtl)::after { background: linear-gradient(to left, #fff, transparent); }
+  .story-fade:dir(ltr)::after { background: linear-gradient(to right, #fff, transparent); }
+}
+
+/* الكولاج (صورتين مايلين): parallax أخف بلا تكبير، وبيكبر شوي بالـ hover */
+.story-collage {
+  transform: translate3d(0, calc(var(--py, 0px) * 0.45), 0);
+  transition: scale 0.9s cubic-bezier(0.22, 1, 0.36, 1), rotate 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.story-card:hover .story-collage { scale: 1.03; rotate: -1deg; }
 
 /* خط برتقالي تحت العنوان بينرسم بعد ما يطلع العنوان */
 .story-mark {
@@ -48,16 +74,71 @@
 .is-revealed .story-mark { inline-size: 72px; }
 .story-card:hover .story-mark { inline-size: 120px; transition-delay: 0s; }
 
+/* ---------- أغصان الزيتون ---------- */
+@keyframes about-sway {
+  0%, 100% { rotate: -2.5deg; }
+  50% { rotate: 2.5deg; }
+}
+.about-branch {
+  pointer-events: none;
+  opacity: 0;
+  scale: 0.6;
+  transition: opacity 0.8s ease 0.4s, scale 1s cubic-bezier(0.34, 1.56, 0.64, 1) 0.4s;
+}
+.is-revealed .about-branch {
+  opacity: 1;
+  scale: 1;
+  animation: about-sway 6s ease-in-out 1.4s infinite;
+}
+
+/* ---------- رحلة مونة ---------- */
+@keyframes about-float {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -6px; }
+}
+.journey-icon {
+  transition: scale 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), rotate 0.4s ease;
+}
+.is-revealed .journey-icon { animation: about-float 4.5s ease-in-out infinite; }
+.is-revealed .journey-step:nth-child(2) .journey-icon { animation-delay: 0.7s; }
+.is-revealed .journey-step:nth-child(3) .journey-icon { animation-delay: 1.4s; }
+.journey-step:hover .journey-icon { scale: 1.1; rotate: -4deg; }
+
+/* السهم: المسار المنقّط بينكشف بقناع بينرسم (stroke-dashoffset)، وبعدين بيبين الراس */
+.journey-arrow:dir(ltr) { scale: -1 1; }
+.journey-draw {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 0.9s cubic-bezier(0.65, 0, 0.35, 1) var(--draw-delay, 0.4s);
+}
+.is-revealed .journey-draw { stroke-dashoffset: 0; }
+.journey-head {
+  opacity: 0;
+  transition: opacity 0.3s ease calc(var(--draw-delay, 0.4s) + 0.8s);
+}
+.is-revealed .journey-head { opacity: 1; }
+
 @media (prefers-reduced-motion: reduce) {
   .story-card,
   .story-card:hover,
   .story-media,
-  .story-media img,
-  .story-mark {
+  .story-photo,
+  .story-collage,
+  .story-mark,
+  .about-branch,
+  .journey-icon,
+  .journey-draw,
+  .journey-head {
     translate: none !important;
     transform: none !important;
+    scale: none !important;
+    rotate: none !important;
     clip-path: none !important;
+    animation: none !important;
     transition: none !important;
   }
   .story-mark { inline-size: 72px; }
+  .about-branch,
+  .journey-head { opacity: 1; }
+  .journey-draw { stroke-dashoffset: 0; }
 }

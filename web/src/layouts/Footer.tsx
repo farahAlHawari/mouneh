@@ -1,7 +1,7 @@
 /**
  * @component Footer
- * @purpose فوتر الموقع: اللوغو، روابط سريعة (الصفحات + الصناديق + من نحن)، تواصل معنا، السوشال.
- * @rules «من نحن» صفحة من الموقع، فمكانها «روابط سريعة» مش «تواصل معنا» (Figma فيه بس اتصل بنا والبريد).
+ * @purpose فوتر الموقع: اللوغو، روابط سريعة (الصفحات + الصناديق)، تواصل معنا، السوشال.
+ * @rules حسب Figma: «من نحن» بالهيدر بس، مش بالفوتر.
  * @used-by MainLayout
  */
 import { Link, useLocation } from "react-router-dom"
@@ -9,7 +9,7 @@ import { BsInstagram } from "react-icons/bs"
 import { SlSocialFacebook } from "react-icons/sl"
 import { Container } from "@/components/shared/Container"
 import { ASSETS } from "@/lib/assets"
-import { ABOUT_LINK, BOXES_LINK, isSearchOnlyNavigation, NAV_LINKS } from "./NavLinks"
+import { BOXES_LINK, isSearchOnlyNavigation, NAV_LINKS } from "./NavLinks"
 
 const instagramUrl = "https://www.instagram.com/moneh_21?fqnt=bHkxNjU4dHo4dzVu&utm_source=qr"
 const facebookUrl = "https://www.facebook.com/share/1HUkckNDJe/"
@@ -46,7 +46,7 @@ export function Footer() {
                 روابط سريعة
             </h2>
             <ul className={listClass}>
-                {[...NAV_LINKS, BOXES_LINK, ABOUT_LINK].map((link) => (
+                {[...NAV_LINKS, BOXES_LINK].map((link) => (
                 <li key={link.to}>
                     <Link to={link.to} preventScrollReset={isSearchOnlyNavigation(location, link.to)} className={linkClass + " text-base max-sm:text-[13px]/none"}>
                     {link.label}

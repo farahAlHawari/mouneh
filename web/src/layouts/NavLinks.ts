@@ -1,6 +1,6 @@
 /**
  * @module layouts/NavLinks
- * @purpose روابط التنقل المشتركة: الهيدر (MENU_LINKS) والموبايل والفوتر (NAV_LINKS + الصناديق + من نحن).
+ * @purpose روابط التنقل المشتركة: الهيدر (MENU_LINKS) والموبايل والفوتر (NAV_LINKS + الصناديق).
  * @rules النصوص والترتيب حسب Figma «الصفحة الرئيسية».
  * @used-by Navbar, MobileNav, Footer
  */
@@ -29,7 +29,7 @@ export const NAV_LINKS: readonly NavLinkItem[] = [
 
 export const BOXES_LINK = { to: ROUTES.boxes, label: "الصناديق" }
 
-/** «من نحن»: آخر رابط بالهيدر (Figma) وآخر «روابط سريعة» بالفوتر. */
+/** «من نحن»: آخر رابط بالهيدر والموبايل بس (Figma، مش بالفوتر). */
 export const ABOUT_LINK = { to: ROUTES.about, label: "من نحن" }
 
 export const MENU_LINKS: readonly NavLinkItem[] = [
