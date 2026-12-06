@@ -1,3 +1,9 @@
+/**
+ * @component GiftCtaSection
+ * @purpose بانر الهدية الأخضر «بعيد عن البيت ؟ التيتة مابتنساك» مع صورة التيتة وزر «ابعت هدية لأهلك».
+ * @rules العنوان كله كريمي (Figma)، النصوص من data.ts (GIFT_CTA).
+ * @used-by HomePage
+ */
 import { Link } from "react-router-dom"
 import { Button } from "@/components/ui/button"
 import { Container } from "@/components/shared/Container"
@@ -14,7 +20,7 @@ export function GiftCtaSection() {
         <Container className="flex max-w-296.5 flex-col items-center gap-8 py-12 max-sm:flex-col-reverse max-sm:gap-5 max-sm:px-6 max-sm:py-8 max-sm:text-center md:flex-row md:justify-between md:gap-16 xl:min-h-[315px] xl:max-w-[1440px] xl:items-end xl:gap-8 xl:py-0 xl:ps-[min(7.5vw,108px)] xl:pe-0">
             <div className="md:max-w-174.5 xl:min-w-0 xl:pt-8 xl:pb-[38px]">
             <SectionTitle id="gift-cta-title" className="text-brand-cream max-sm:text-center max-sm:text-xl/none max-sm:font-bold xl:text-4xl/none xl:font-bold">
-                {GIFT_CTA.title}{" "}<span className="xl:text-brand-burgundy">{GIFT_CTA.titleHighlight}</span>
+                {GIFT_CTA.title}{" "}<span>{GIFT_CTA.titleHighlight}</span>
             </SectionTitle>
             <p className="mt-6 text-base leading-7 text-brand-cream max-sm:mt-4 max-sm:text-center max-sm:font-sans max-sm:text-sm/[17px] max-sm:font-normal max-sm:tracking-normal xl:mt-5 xl:text-2xl/[30px] xl:font-light">{GIFT_CTA.description}</p>
             <Button

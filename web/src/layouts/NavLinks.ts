@@ -1,3 +1,9 @@
+/**
+ * @module layouts/NavLinks
+ * @purpose روابط التنقل المشتركة: الهيدر (MENU_LINKS) والموبايل والفوتر (NAV_LINKS + الصناديق + من نحن).
+ * @rules النصوص والترتيب حسب Figma «الصفحة الرئيسية».
+ * @used-by Navbar, MobileNav, Footer
+ */
 import { ROUTES } from "@/lib/routes"
 import { parsePath, type Location } from "react-router-dom"
 
@@ -23,8 +29,12 @@ export const NAV_LINKS: readonly NavLinkItem[] = [
 
 export const BOXES_LINK = { to: ROUTES.boxes, label: "الصناديق" }
 
+/** «من نحن»: آخر رابط بالهيدر (Figma) وآخر «روابط سريعة» بالفوتر. */
+export const ABOUT_LINK = { to: ROUTES.about, label: "من نحن" }
+
 export const MENU_LINKS: readonly NavLinkItem[] = [
   ...NAV_LINKS,
   { to: ROUTES.shipping, label: "الشحن الخارجي" },
   { to: "/events", label: "المناسبات" },
+  ABOUT_LINK,
 ]

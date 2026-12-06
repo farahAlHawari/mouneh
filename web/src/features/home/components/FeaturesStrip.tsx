@@ -1,3 +1,9 @@
+/**
+ * @component FeaturesStrip
+ * @purpose شريط المميزات الرملي تحت الهيرو مباشرة (من إيدين جداتنا، رسالة صوتية، مونة موسمية، توصيل وشحن).
+ * @rules النصوص من data.ts (FEATURES) حسب Figma.
+ * @used-by HomePage
+ */
 import { Container } from "@/components/shared/Container"
 import { FEATURES } from "../data"
 

@@ -1,3 +1,9 @@
+/**
+ * @component GrandmasSection
+ * @purpose قسم «تعرف على جداتنا» (4 كروت + عرض الكل) وتحته جدة الشهر.
+ * @rules العنوان «تعرف على جداتنا» بكل المقاسات (Figma). ما بيطلع إذا ما في جدات.
+ * @used-by HomePage
+ */
 import { Link } from "react-router-dom"
 import { Container } from "@/components/shared/Container"
 import { SectionTitle } from "@/components/shared/SectionTitle"
@@ -16,8 +22,7 @@ export function GrandmasSection() {
         <Container className="max-w-[1376px]">
             <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2">
                 <SectionTitle id="grandmas-title" className="max-sm:text-xl/6 max-sm:font-bold">
-                    <span className="sm:hidden">تعرف على جداتنا</span>
-                    <span className="hidden sm:inline">جدّاتنا</span>
+                    تعرف على جداتنا
                 </SectionTitle>
                 <Link to="/grandmas" className="text-2xl/none font-light tracking-normal text-[#5c473e] hover:underline max-sm:text-xs/none max-sm:font-normal max-sm:text-brand-burgundy">
                     عرض الكل

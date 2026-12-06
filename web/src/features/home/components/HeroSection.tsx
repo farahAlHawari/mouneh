@@ -6,6 +6,7 @@
  *         مع السكرول (ديسكتوب): الهيرو بيثبت شوي تحت الهيدر لحد ما تخلص الحركة العكسية (المرطبانات بتطلع بالعكس،
  *         البوابين بيتسكّروا، النص والنملية بيختفوا)، وباقي الصفحة بتطلع فوقه (HomePage). موبايل: بلا تثبيت.
  *         prefers-reduced-motion: النملية مفتوحة وجاهزة، واختفاء بالشفافية فقط.
+ * @figma النص حسب Figma «الصفحة الرئيسية» (2026-12-06): «غير....» والسطر التاني بنفس حجم العنوان، والوصف «ورا كل بوكس حكاية…».
  * @assets ../assets/cabinet-*.svg (مولّدة من web/scripts/gen_cabinet.py)، /images/hero/pattern-cream.png.
  */
 import { useEffect, useRef } from "react"
@@ -150,16 +151,14 @@ export function HeroSection() {
         >
             <div ref={heroRef} className="hero-play h-full">
                 <Container className="grid h-full max-w-329.75 items-center gap-12 py-14 max-md:gap-10 max-md:py-10 max-sm:text-center md:grid-cols-[1fr_auto] lg:gap-[7vw]">
-                    <div className="hero-copy max-w-[540px] max-sm:mx-auto">
-                        <h1 id="hero-title" className="text-[clamp(2.25rem,4.7vw,4.4rem)] leading-[1.12] font-extrabold text-brand-cream">
-                            من إيد التيتة <span className="text-brand-orange">غير</span>
-                            <span className="mt-3 block text-[clamp(1.6rem,3vw,2.9rem)] leading-[1.25] font-semibold text-brand-sand">
-                                لسفرتك، وين ما كنت
-                            </span>
+                    <div className="hero-copy max-w-[560px] max-sm:mx-auto">
+                        <h1 id="hero-title" className="text-[clamp(2rem,3.9vw,3.6rem)] leading-[1.25] font-extrabold text-brand-cream sm:whitespace-nowrap">
+                            <span className="block">من إيد التيتة <span className="text-brand-orange">غير....</span></span>
+                            <span className="block">لسفرتك، وين ما كنت</span>
                         </h1>
 
                         <p className="mt-7 max-w-[470px] text-base leading-[1.9] font-light text-brand-cream/85 max-sm:mx-auto lg:text-xl">
-                            جدّاتنا فتحولك مطابخهن: مونة موسمية وأكلات بيتية معمولة بإيدين بتعرف معنى البركة.
+                            ورا كل بوكس حكاية، وكل وصفة إيد تيتة حضّرتها بحبّ وعالأصول، بمونة بتلاقي مونتك الموسمية وأكلات بيتية محضّرة بإيدين جدات بكل حب.
                         </p>
 
                         <div className="mt-10 flex flex-wrap items-center gap-4 max-sm:mt-8 max-sm:justify-center max-sm:gap-3">

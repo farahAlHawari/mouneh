@@ -1,0 +1,60 @@
+/* Reveal on scroll (Reveal.tsx): the block is hidden and shifted until it gets .is-revealed.
+   Items ([data-reveal-item], index in --reveal-i) follow one after another.
+   Logical: "start" = the reading start side (right in RTL), "end" = the other side. */
+[data-reveal] {
+  --reveal-x: 0px;
+  --reveal-y: 0px;
+  --reveal-scale: 1;
+  --reveal-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  opacity: 0;
+  translate: var(--reveal-x) var(--reveal-y);
+  scale: var(--reveal-scale);
+  transition:
+    opacity 0.8s var(--reveal-ease) var(--reveal-delay, 0ms),
+    translate 0.95s var(--reveal-ease) var(--reveal-delay, 0ms),
+    scale 0.95s var(--reveal-ease) var(--reveal-delay, 0ms);
+}
+[data-reveal="up"] { --reveal-y: 56px; }
+/* "items": the block stays in place, only its items come in. */
+[data-reveal="items"] { opacity: 1; }
+[data-reveal="zoom"] { --reveal-scale: 0.94; --reveal-y: 24px; }
+[data-reveal="start"]:dir(rtl), [data-reveal="end"]:dir(ltr) { --reveal-x: 64px; }
+[data-reveal="start"]:dir(ltr), [data-reveal="end"]:dir(rtl) { --reveal-x: -64px; }
+
+[data-reveal].is-revealed {
+  opacity: 1;
+  translate: none;
+  scale: none;
+}
+
+[data-reveal] [data-reveal-item] {
+  opacity: 0;
+  translate: 0 32px;
+  transition:
+    opacity 0.7s var(--reveal-ease),
+    translate 0.8s var(--reveal-ease);
+  transition-delay: calc(var(--reveal-delay, 0ms) + 120ms + var(--reveal-i, 0) * var(--reveal-step, 90ms));
+}
+[data-reveal].is-revealed [data-reveal-item] {
+  opacity: 1;
+  translate: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal],
+  [data-reveal] [data-reveal-item] {
+    opacity: 1 !important;
+    translate: none !important;
+    scale: none !important;
+    transition: none !important;
+  }
+}
+
+@media print {
+  [data-reveal],
+  [data-reveal] [data-reveal-item] {
+    opacity: 1 !important;
+    translate: none !important;
+    scale: none !important;
+  }
+}

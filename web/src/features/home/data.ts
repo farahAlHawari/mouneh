@@ -1,3 +1,8 @@
+/**
+ * @module features/home/data
+ * @purpose نصوص وبيانات الأقسام الثابتة بالرئيسية (المميزات، التصنيفات، الهدية، البانرات…) حسب Figma.
+ * @used-by home components
+ */
 import { ASSETS } from "@/lib/assets"
 
 /* ---------- Features strip ---------- */
@@ -13,7 +18,7 @@ export const FEATURES: readonly FeatureItem[] = [
   {
     id: "real-grandmas",
     icon: "/images/hands.png",
-    title: "بأيدي جدات حقيقيات",
+    title: "من إيدين جداتنا",
     description: "وصفات تراثية أصيلة 100%",
   },
   {
