@@ -1,0 +1,63 @@
+/* «من نحن»: حركة كروت الحكاية (AboutPage.tsx).
+   - الكرت (.story = غلاف Reveal، .story-card جوّاه) بيطلع مع السكرول، والصورة بتنكشف من جهة النص لبرّا (clip-path)، بعدين العنوان والنص والزر.
+   - --py (parallax) و --rx/--ry (ميلان مع الماوس) بيحدّثهم useStoryMotion.
+   - clip-path ما إلو خصائص منطقية: الاتجاهات تحت لـ RTL، ومقلوبة بـ :dir(ltr). */
+.story-card {
+  transition: translate 0.5s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.5s ease;
+}
+.story-card:hover {
+  translate: 0 -6px;
+  box-shadow: 0 24px 48px -24px rgb(43 26 20 / 0.28);
+}
+
+.story-media {
+  --wipe-from: inset(100% 0 0 0);
+  overflow: hidden;
+  clip-path: var(--wipe-from);
+  transform: perspective(1100px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition:
+    clip-path 1.25s cubic-bezier(0.77, 0, 0.18, 1) 0.15s,
+    transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (min-width: 768px) {
+  /* الصورة عاليسار (RTL) بالكرت الفردي: بتنكشف من اليمين (جهة النص) لليسار، والزوجي بالعكس. */
+  .story:nth-child(odd) .story-media:dir(rtl),
+  .story:nth-child(even) .story-media:dir(ltr) { --wipe-from: inset(0 0 0 100%); }
+  .story:nth-child(even) .story-media:dir(rtl),
+  .story:nth-child(odd) .story-media:dir(ltr) { --wipe-from: inset(0 100% 0 0); }
+}
+.is-revealed .story-media { clip-path: inset(0 0 0 0); }
+
+.story-media img {
+  transform: translate3d(0, var(--py, 0px), 0) scale(1.14);
+  transition: scale 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+.story-card:hover .story-media img { scale: 1.05; }
+
+/* خط برتقالي تحت العنوان بينرسم بعد ما يطلع العنوان */
+.story-mark {
+  display: block;
+  inline-size: 0;
+  block-size: 4px;
+  margin-block-start: 18px;
+  border-radius: 999px;
+  background: var(--color-brand-orange);
+  transition: inline-size 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.55s;
+}
+.is-revealed .story-mark { inline-size: 72px; }
+.story-card:hover .story-mark { inline-size: 120px; transition-delay: 0s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .story-card,
+  .story-card:hover,
+  .story-media,
+  .story-media img,
+  .story-mark {
+    translate: none !important;
+    transform: none !important;
+    clip-path: none !important;
+    transition: none !important;
+  }
+  .story-mark { inline-size: 72px; }
+}
