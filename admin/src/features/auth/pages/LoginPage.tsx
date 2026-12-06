@@ -3,30 +3,29 @@
  * @feature auth
  * @purpose Admin sign-in page (route /admin/login).
  * @data Calls useAuth().login → AuthProvider → authApi (Swagger POST /auth/login).
- * @rules - Validates input locally (Zod) before calling the API.
+ * @rules - Validates input locally (Zod, react-hook-form + zodResolver) before calling the API; a field's error clears
+ *          when it is edited, and API field errors (422) go under their field.
  *        - Shows the Backend/API error as returned; never simulates success.
  *        - Already signed in → redirected to the requested page or /admin.
  *        - No customer registration in the dashboard.
  * @layout Same two panes as the website sign-in (web AuthShell): the form on paper, and a burgundy panel with
  *         the brand pattern and vertical logo from lg up. Below lg the logo sits above the form.
- * @uses BrandLogo, LoginForm, useAuth, validateLogin, LoadingState
+ * @uses BrandLogo, LoginForm, useAuth, loginSchema, react-hook-form, LoadingState
  * @used-by router.tsx
  * @spec IMPLEMENTATION_PLAN §7
  */
 import patternUrl from "@/assets/brand/pattern.png"
 import verticalLogoUrl from "@/assets/brand/logo-vertical.png"
+import { zodResolver } from "@hookform/resolvers/zod"
 import { useState } from "react"
+import { useForm, useWatch } from "react-hook-form"
 import { Navigate, useLocation, useNavigate, type Location } from "react-router-dom"
 
 import { BrandLogo } from "@/app/components/BrandLogo"
 import { ROUTES } from "@/app/router/paths"
 import { LoginForm } from "@/components/login-form"
 import { authLabels } from "@/features/auth/labels"
-import {
-  validateLogin,
-  type LoginFieldErrors,
-  type LoginFormValues,
-} from "@/features/auth/validation/login.schema"
+import { loginSchema, type LoginFormValues } from "@/features/auth/validation/login.schema"
 import { LoadingState } from "@/shared/components/loading-state/LoadingState"
 import { useAuth } from "@/shared/hooks/useAuth"
 import { toApiError } from "@/shared/lib/api/api-error"
@@ -43,8 +42,12 @@ export function LoginPage() {
   const { status, login, sessionError } = useAuth()
   const location = useLocation()
   const navigate = useNavigate()
-  const [values, setValues] = useState<LoginFormValues>({ phone: "", password: "" })
-  const [fieldErrors, setFieldErrors] = useState<LoginFieldErrors>({})
+  const form = useForm<LoginFormValues, unknown, LoginFormValues>({
+    defaultValues: { phone: "", password: "" },
+    resolver: zodResolver(loginSchema),
+  })
+  const values = useWatch({ control: form.control }) as LoginFormValues
+  const { errors } = form.formState
   const [formError, setFormError] = useState<string | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
 
@@ -53,15 +56,11 @@ export function LoginPage() {
   }
 
   function handleChange(field: keyof LoginFormValues, value: string) {
-    setValues((current) => ({ ...current, [field]: value }))
-    setFieldErrors((current) => ({ ...current, [field]: undefined }))
+    form.setValue(field, value)
+    form.clearErrors(field)
   }
 
-  async function handleSubmit() {
-    const { data, errors } = validateLogin(values)
-    setFieldErrors(errors)
-    if (!data) return
-
+  const handleSubmit = form.handleSubmit(async (data) => {
     setFormError(null)
     setIsSubmitting(true)
     try {
@@ -69,8 +68,10 @@ export function LoginPage() {
       navigate(redirectTarget(location.state), { replace: true })
     } catch (error) {
       const apiError = toApiError(error)
-      const { phone, password } = apiError.fieldErrors
-      setFieldErrors({ phone, password })
+      for (const field of ["phone", "password"] as const) {
+        const message = apiError.fieldErrors[field]
+        if (message) form.setError(field, { message })
+      }
       setFormError(
         apiError.kind === "unauthorized"
           ? authLabels.invalidCredentials
@@ -80,7 +81,7 @@ export function LoginPage() {
       )
       setIsSubmitting(false)
     }
-  }
+  })
 
   return (
     <main className="grid min-h-svh bg-background lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
@@ -94,11 +95,11 @@ export function LoginPage() {
           ) : (
             <LoginForm
               values={values}
-              fieldErrors={fieldErrors}
+              fieldErrors={{ phone: errors.phone?.message, password: errors.password?.message }}
               formError={formError ?? sessionError?.message ?? null}
               isSubmitting={isSubmitting}
               onChange={handleChange}
-              onSubmit={handleSubmit}
+              onSubmit={() => void handleSubmit()}
             />
           )}
         </div>
