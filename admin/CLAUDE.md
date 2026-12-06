@@ -25,10 +25,10 @@ Foundation (Layout, Sidebar, routing, permissions, shared components, api-client
 ## التقنيات المعتمدة (المثبتة فعلياً)
 - React 19، TypeScript 6، Vite 8 (port 5174)، Tailwind v4، shadcn/ui 4 (style `radix-vega`)، radix-ui، lucide-react، `cn` (عبر `@/lib/utils`). الخط: Cairo Variable مستضاف ذاتياً (`@fontsource-variable/cairo`).
 - React Router 7 (`react-router-dom`)، TanStack Table 9، Zod 4، axios (أساس Shared API Client).
-- TanStack Query 5 + Devtools (dev فقط) — معتمدة 2026-12-02. **غير معتمدة بعد:** React Hook Form، date-fns، react-day-picker، MSW. لا تضف أي مكتبة دون موافقة Farah.
+- TanStack Query 5 + Devtools (dev فقط) — معتمدة 2026-12-02. React Hook Form + `@hookform/resolvers` وVitest (dev) — معتمدة 2026-12-06. **غير معتمدة بعد:** date-fns، react-day-picker، MSW. لا تضف أي مكتبة دون موافقة Farah.
 - لا تعدّل إعدادات TS/ESLint/Vite/Build دون موافقة.
 - `openapi-typescript` (dev، 2026-11-29، مع `overrides` لـ TS 6): Types الـ API مولّدة في `src/shared/types/api/schema.d.ts` (لا تعدّله؛ استورد من `@/shared/types/api`).
-- Scripts: `npm run dev` / `build` / `lint` / `gen:api-types`. Type check: `npx tsc -p tsconfig.app.json --noEmit`. لا يوجد سكربت اختبارات.
+- Scripts: `npm run dev` / `build` / `lint` / `gen:api-types`. Type check: `npx tsc -p tsconfig.app.json --noEmit`. الاختبارات: `npm test` (Vitest، منطق صافٍ فقط: `src/**/*.test.ts`، الإعداد `vitest.config.ts`).
 
 ## البنية
 - `src/components/ui/` — مكونات shadcn (تبقى مكانها). إضافة مكون: `npx shadcn@latest add <name>` فقط. لا تعديل يدوي إلا Theme Tokens.
