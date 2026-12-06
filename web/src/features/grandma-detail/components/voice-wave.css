@@ -1,0 +1,27 @@
+/* رسالة الجدة الصوتية (AudioStory + useVoiceWave): الأعمدة بتتحرك مع الصوت (scale بيحدّثه الـ hook كل frame)،
+   والجزء المسموع خمري، والحلقة حول زر التشغيل بتكبر مع علو الصوت (--wave-level من 0 لـ 1). */
+.voice-bar {
+  transform-origin: center;
+  transition: scale 0.09s linear, background-color 0.2s ease;
+}
+
+.voice-ring {
+  opacity: 0;
+  scale: 1;
+  transition: opacity 0.3s ease, scale 0.12s ease-out;
+}
+.voice-card[data-playing] .voice-ring {
+  opacity: 1;
+  scale: calc(1 + var(--wave-level, 0) * 0.9);
+}
+
+/* لمسة صغيرة لما يمرّ الماوس فوق الموجة */
+.voice-wave:hover .voice-bar:not([data-played]) {
+  background-color: color-mix(in srgb, var(--color-brand-burgundy) 38%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .voice-bar,
+  .voice-ring { transition: none; }
+  .voice-card[data-playing] .voice-ring { scale: 1; }
+}
